@@ -48,7 +48,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
   const bestSellerCombos = [
     {
       id: 'combo-1',
-      title: 'Combo Đậm Đà Ngày Mới',
+      title: 'Combo Sáng Đậm Đà',
       subtitle: 'Cà Phê Muối Xứ Huế + Bánh Su Kem Phô Mai (3 chiếc)',
       originalPrice: 59000,
       comboPrice: 47000,
@@ -58,11 +58,12 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       badge: 'Best Seller Sáng',
       image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500',
       sideImage: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500',
+      sideItemLabel: 'Su Kem Phô Mai',
       items: ['1x Cà Phê Muối Xứ Huế', '1x Su Kem Phô Mai Vỏ Giòn']
     },
     {
       id: 'combo-2',
-      title: 'Combo Thảnh Thơi Trà Chiều',
+      title: 'Combo Trà Chiều Hoàng Gia',
       subtitle: 'Trà Sữa Trân Châu Hoàng Gia + Bánh Tiramisu Cà Phê Ý',
       originalPrice: 77000,
       comboPrice: 62000,
@@ -71,12 +72,13 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       orders: 620,
       badge: 'Top 1 Yêu Thích',
       image: 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500',
-      sideImage: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500',
+      sideImage: 'https://images.unsplash.com/photo-1778008402773-f27c96136020?w=500',
+      sideItemLabel: 'Bánh Tiramisu Ý',
       items: ['1x Trà Sữa Hoàng Gia (Size L)', '1x Tiramisu Ý Hảo Hạng']
     },
     {
       id: 'combo-3',
-      title: 'Đại Tiệc Ăn Vặt Giòn Cay',
+      title: 'Đại Tiệc Giòn Cay',
       subtitle: 'Gà Rán Giòn Sốt Cay Hàn Quốc + Trà Đào Cam Sả Tươi Mát',
       originalPrice: 88000,
       comboPrice: 69000,
@@ -86,11 +88,12 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       badge: 'Siêu Hot Trend',
       image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500',
       sideImage: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500',
+      sideItemLabel: 'Trà Đào Cam Sả',
       items: ['2x Đùi Gà Sốt Cay Seoul', '1x Trà Đào Cam Sả Mát Lạnh']
     },
     {
       id: 'combo-4',
-      title: 'Combo Năng Lượng Giới Trẻ',
+      title: 'Năng Lượng Oolong & Phô Mai',
       subtitle: 'Trà Sữa Oolong Nướng Đài Loan + Tokbokki Phô Mai Kéo Sợi',
       originalPrice: 83000,
       comboPrice: 68000,
@@ -98,9 +101,10 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       rating: 4.8,
       orders: 390,
       badge: 'Cặp Đôi Hoàn Hảo',
-      image: 'https://images.unsplash.com/photo-1743310835057-560495386d45?w=500',
-      sideImage: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500',
-      items: ['1x Trà Sữa Oolong Nướng', '1x Tokbokki Phô Mai Kéo Sợi']
+      image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500',
+      sideImage: 'https://images.unsplash.com/photo-1743310835057-560495386d45?w=500',
+      sideItemLabel: 'Trà Sữa Oolong',
+      items: ['1x Tokbokki Phô Mai Kéo Sợi', '1x Trà Sữa Oolong Nướng']
     }
   ];
 
@@ -136,7 +140,6 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
     const normTerm = removeVietnameseTones(searchTerm);
 
     let result = products.filter((p) => {
-      // 1. Search filter: Supports both accented and unaccented Vietnamese search
       let matchSearch = true;
       if (normTerm) {
         const normName = removeVietnameseTones(p.TenSanPham);
@@ -151,10 +154,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
           rawDesc.includes(rawTerm);
       }
 
-      // 2. Category filter: If user searches, prioritize search across all or within category
-      // When searching with a term, if user chose a specific category, filter within category.
       const matchCat = activeCategory === 0 || p.MaDanhMuc === activeCategory;
-
       return matchSearch && matchCat;
     });
 
@@ -175,7 +175,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       });
     }
 
-    // 3. Sorting
+    // Sorting
     switch (sortBy) {
       case 'price-asc':
         result.sort((a, b) => a.GiaGoc - b.GiaGoc);
@@ -205,11 +205,10 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
   return (
     <div className="space-y-8">
       
-      {/* Hero Banner - Compact with Clickable Pill that scrolls down */}
+      {/* Hero Banner - Clickable badge that smoothly scrolls down to menu */}
       <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-600 via-orange-600 to-amber-500 text-white p-6 sm:p-9 shadow-xl shadow-brand-500/15">
         
         <div className="relative z-10 max-w-2xl space-y-3.5">
-          {/* Clickable Pill that smoothly scrolls down to menu */}
           <button
             onClick={scrollToMenu}
             className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-md px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider text-orange-100 border border-white/25 shadow-xs transition-all cursor-pointer hover:scale-105 active:scale-95 group"
@@ -244,23 +243,23 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       </div>
 
       {/* ===================================================================== */}
-      {/* SECTION THỰC ĐƠN (ID = thuc-don-section): CATEGORY BUTTONS ON TOP     */}
+      {/* SECTION THỰC ĐƠN (ID = thuc-don-section)                              */}
       {/* ===================================================================== */}
       <div id="thuc-don-section" className="space-y-4 pt-2 scroll-mt-24">
         
-        {/* ROW 1: CATEGORY FILTER BUTTONS */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {/* ROW 1: CATEGORY FILTER BUTTONS - EQUAL 5-COLUMN GRID (KHỎI KÉO QUA KÉO LẠI) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 w-full">
           <button
             onClick={() => setActiveCategory(0)}
-            className={`px-4 py-2.5 sm:px-4.5 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-bold shrink-0 flex items-center gap-2 transition-all duration-200 border ${
+            className={`w-full py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-200 border text-center ${
               activeCategory === 0
                 ? 'bg-brand-500 text-white border-brand-500 shadow-sm shadow-brand-500/25 font-black'
                 : 'bg-white text-slate-700 hover:bg-orange-50/70 hover:text-brand-600 border-slate-200/90 shadow-2xs'
             }`}
           >
-            <Utensils className="w-4 h-4 stroke-[2.2]" />
-            <span>Tất Cả Thực Đơn</span>
-            <span className={`text-[11px] px-2 py-0.2 rounded-full font-extrabold ${
+            <Utensils className="w-4 h-4 stroke-[2.2] shrink-0" />
+            <span className="truncate">Tất Cả Thực Đơn</span>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-extrabold shrink-0 ${
               activeCategory === 0 ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-700'
             }`}>
               {products.length}
@@ -271,19 +270,29 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
             const Icon = getCatIcon(cat.MaDanhMuc);
             const isSelected = activeCategory === cat.MaDanhMuc;
             const catCount = products.filter(p => p.MaDanhMuc === cat.MaDanhMuc).length;
+            
+            // Concise names so all 5 columns fit comfortably without awkward wrapping
+            const shortNames = {
+              1: 'Trà Sữa & Trái Cây',
+              2: 'Cà Phê Truyền Thống',
+              3: 'Thức Ăn Nhanh',
+              4: 'Bánh & Tráng Miệng'
+            };
+            const displayName = shortNames[cat.MaDanhMuc] || cat.TenDanhMuc;
+
             return (
               <button
                 key={cat.MaDanhMuc}
                 onClick={() => setActiveCategory(cat.MaDanhMuc)}
-                className={`px-4 py-2 sm:px-4.5 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-bold shrink-0 flex items-center gap-2 transition-all duration-200 border ${
-                isSelected
-                  ? 'bg-brand-500 text-white border-brand-500 shadow-sm shadow-brand-500/25 font-black'
-                  : 'bg-white text-slate-700 hover:bg-orange-50/70 hover:text-brand-600 border-slate-200/90 shadow-2xs'
-              }`}
+                className={`w-full py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-200 border text-center ${
+                  isSelected
+                    ? 'bg-brand-500 text-white border-brand-500 shadow-sm shadow-brand-500/25 font-black'
+                    : 'bg-white text-slate-700 hover:bg-orange-50/70 hover:text-brand-600 border-slate-200/90 shadow-2xs'
+                }`}
               >
-                <Icon className="w-4 h-4 stroke-[2.2]" />
-                <span>{cat.TenDanhMuc}</span>
-                <span className={`text-[11px] px-2 py-0.2 rounded-full font-extrabold ${
+                <Icon className="w-4 h-4 stroke-[2.2] shrink-0" />
+                <span className="truncate">{displayName}</span>
+                <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-extrabold shrink-0 ${
                   isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-700'
                 }`}>
                   {catCount}
@@ -293,10 +302,10 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
           })}
         </div>
 
-        {/* ROW 2: SEARCH BAR + SẮP XẾP (BÁN CHẠY NHẤT) DƯỚI CÁC NÚT THỰC ĐƠN */}
+        {/* ROW 2: SEARCH BAR + SẮP XẾP */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs">
           
-          {/* Enhanced Search Input with instant Vietnamese accent tolerance */}
+          {/* Enhanced Search Input */}
           <div className="relative flex-1">
             <input
               type="text"
@@ -350,9 +359,9 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
           </div>
         )}
 
-        {/* ROW 3: BẢNG COMBO BÁN CHẠY NHẤT (CÙNG VỚI CHỖ TÌM KIẾM & BÁN CHẠY NHẤT) */}
+        {/* ROW 3: BẢNG COMBO BÁN CHẠY NHẤT (CẢI TIẾN: ẢNH ĐẸP, KHÔNG BỊ CHIA CẮT MẸO ẢNH) */}
         {!searchTerm && (
-          <section className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
+          <section className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs space-y-3.5 mt-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200/60 shadow-2xs">
@@ -374,46 +383,49 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
               </div>
             </div>
 
-            {/* 4 Compact Combo Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+            {/* 4 Premium Combo Cards with Hero Image + Companion Avatar */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {bestSellerCombos.map((combo) => (
                 <div
                   key={combo.id}
-                  className="group bg-slate-50/70 hover:bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 hover:border-brand-500 hover:shadow-md transition-all duration-200 flex flex-col justify-between"
+                  className="group bg-slate-50/70 hover:bg-white rounded-2xl p-3 border border-slate-200/80 hover:border-brand-500 hover:shadow-lg transition-all duration-200 flex flex-col justify-between"
                 >
                   <div>
-                    {/* Dual Image Preview */}
-                    <div className="relative h-26 rounded-xl overflow-hidden bg-slate-200 mb-2 flex">
-                      <div className="w-1/2 h-full relative overflow-hidden border-r border-white">
-                        <img
-                          src={combo.image}
-                          alt={combo.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500';
-                          }}
-                        />
-                      </div>
-                      <div className="w-1/2 h-full relative overflow-hidden">
+                    {/* Hero Photo with Companion Item Avatar (Không bị cắt đôi ảnh) */}
+                    <div className="relative h-34 rounded-xl overflow-hidden bg-slate-100 mb-2.5">
+                      <img
+                        src={combo.image}
+                        alt={combo.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500';
+                        }}
+                      />
+
+                      {/* Companion Item Avatar in bottom-right corner */}
+                      <div className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-white/95 backdrop-blur-xs p-1 pr-2.5 rounded-full shadow-md border border-white/90">
                         <img
                           src={combo.sideImage}
                           alt={combo.subtitle}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          className="w-7 h-7 rounded-full object-cover border border-orange-200 shrink-0"
                           onError={(e) => {
                             e.target.onerror = null;
-                            e.target.src = 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500';
+                            e.target.src = 'https://images.unsplash.com/photo-1778008402773-f27c96136020?w=500';
                           }}
                         />
+                        <span className="text-[10px] font-black text-slate-800 tracking-tight whitespace-nowrap">
+                          + {combo.sideItemLabel}
+                        </span>
                       </div>
 
                       {/* Discount tag badge */}
-                      <span className="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[9.5px] font-black uppercase px-1.5 py-0.2 rounded-md shadow-sm">
+                      <span className="absolute top-2 left-2 bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-md shadow-sm">
                         {combo.discount}
                       </span>
 
                       {/* Rating */}
-                      <span className="absolute bottom-1.5 right-1.5 bg-white/95 backdrop-blur-xs text-slate-800 text-[9.5px] font-black px-1.5 py-0.2 rounded-md shadow-xs flex items-center gap-0.5">
+                      <span className="absolute top-2 right-2 bg-white/95 backdrop-blur-xs text-slate-800 text-[10px] font-black px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5">
                         <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
                         {combo.rating}
                       </span>
@@ -425,17 +437,17 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
                         <span className="text-[9.5px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-orange-100/70 text-brand-700">
                           {combo.badge}
                         </span>
-                        <span className="text-[9.5px] text-slate-400 font-medium">{combo.orders} đã bán</span>
+                        <span className="text-[10px] text-slate-400 font-medium">{combo.orders} đã bán</span>
                       </div>
 
-                      <h3 className="font-extrabold text-xs text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1">
+                      <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1">
                         {combo.title}
                       </h3>
 
                       <div className="space-y-0.5 pt-0.5">
                         {combo.items.map((it, idx) => (
-                          <div key={idx} className="text-[10px] text-slate-600 flex items-center gap-1 font-medium truncate">
-                            <span className="w-1 h-1 rounded-full bg-brand-500 shrink-0" />
+                          <div key={idx} className="text-[10.5px] text-slate-600 flex items-center gap-1 font-medium truncate">
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
                             <span className="truncate">{it}</span>
                           </div>
                         ))}
@@ -444,22 +456,22 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
                   </div>
 
                   {/* Price & Action */}
-                  <div className="pt-2 mt-2 border-t border-slate-200/60 flex items-center justify-between">
+                  <div className="pt-2.5 mt-2 border-t border-slate-200/60 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-400 line-through block leading-none">
+                      <span className="text-[10.5px] text-slate-400 line-through block leading-none">
                         {formatVND(combo.originalPrice)}
                       </span>
-                      <span className="text-xs font-black text-brand-600 tracking-tight leading-tight">
+                      <span className="text-sm font-black text-brand-600 tracking-tight leading-tight">
                         {formatVND(combo.comboPrice)}
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleAddComboToCart(combo)}
-                      className="px-2 py-1 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-[10.5px] shadow-xs flex items-center gap-1 active:scale-95 transition-all"
+                      className="px-2.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-[11px] shadow-xs flex items-center gap-1 active:scale-95 transition-all"
                       title="Thêm Combo này vào giỏ"
                     >
-                      <Plus className="w-3 h-3 stroke-[3]" />
+                      <Plus className="w-3.5 h-3.5 stroke-[2.8]" />
                       <span>Chọn Combo</span>
                     </button>
                   </div>
