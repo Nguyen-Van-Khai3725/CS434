@@ -10,9 +10,14 @@ import {
   Utensils,
   FolderTree,
   Users,
-  Award
+  Award,
+  TrendingUp,
+  Percent,
+  Search,
+  CheckCircle2,
+  CalendarCheck
 } from 'lucide-react';
-import { formatVND } from '../../utils/currency';
+import { formatVND, formatDate } from '../../utils/currency';
 
 export default function AdminDashboard({
   categories,
@@ -23,26 +28,30 @@ export default function AdminDashboard({
   onAddCategory,
   onDeleteCategory,
   onAddProduct,
-  onDeleteProduct
+  onDeleteProduct,
+  onUpdateOrderStatus,
+  activeAdminTab = 'overview'
 }) {
-  const [activeTab, setActiveTab] = useState('overview'); // overview, products, categories, payroll
+  // New Category State
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatDesc, setNewCatDesc] = useState('');
 
-  // KPIs
+  // New Product State
+  const [newProdName, setNewProdName] = useState('');
+  const [newProdCatId, setNewProdCatId] = useState(categories[0]?.MaDanhMuc || 1);
+  const [newProdPrice, setNewProdPrice] = useState(32000);
+  const [newProdDesc, setNewProdDesc] = useState('');
+  const [newProdImage, setNewProdImage] = useState('https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500');
+
+  // Search in tables
+  const [productSearch, setProductSearch] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+
+  // Calculations
   const totalRevenue = orders.reduce((sum, o) => sum + (o.TongThanhToan || 0), 0);
   const totalOrders = orders.length;
   const completedOrders = orders.filter(o => o.TrangThaiDonHang === 'HoanThanh').length;
   const pendingOrders = orders.filter(o => o.TrangThaiDonHang === 'ChoXuLy').length;
-
-  // New Category Form State
-  const [newCatName, setNewCatName] = useState('');
-  const [newCatDesc, setNewCatDesc] = useState('');
-
-  // New Product Form State
-  const [newProdName, setNewProdName] = useState('');
-  const [newProdCatId, setNewProdCatId] = useState(1);
-  const [newProdPrice, setNewProdPrice] = useState(30000);
-  const [newProdDesc, setNewProdDesc] = useState('');
-  const [newProdImage, setNewProdImage] = useState('https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500');
 
   const handleCreateCategory = (e) => {
     e.preventDefault();
@@ -79,155 +88,197 @@ export default function AdminDashboard({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-fade-in">
       
-      {/* Navigation Tabs */}
-      <div className="flex bg-white p-1.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 gap-1 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            activeTab === 'overview' ? 'bg-emerald-600 text-white shadow-sm' : 'hover:bg-gray-50'
-          }`}
-        >
-          Tổng Quan Doanh Thu
-        </button>
-        <button
-          onClick={() => setActiveTab('products')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            activeTab === 'products' ? 'bg-emerald-600 text-white shadow-sm' : 'hover:bg-gray-50'
-          }`}
-        >
-          Quản Lý Món Ăn ({products.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('categories')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            activeTab === 'categories' ? 'bg-emerald-600 text-white shadow-sm' : 'hover:bg-gray-50'
-          }`}
-        >
-          Quản Lý Danh Mục ({categories.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('payroll')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            activeTab === 'payroll' ? 'bg-emerald-600 text-white shadow-sm' : 'hover:bg-gray-50'
-          }`}
-        >
-          Nhân Sự & Bảng Lương
-        </button>
-      </div>
-
-      {/* Tab: Overview */}
-      {activeTab === 'overview' && (
-        <div className="space-y-6">
-          {/* KPI Stat Cards */}
+      {/* Tab: Overview (KPIs, Charts, Top Sellers) */}
+      {activeAdminTab === 'overview' && (
+        <div className="space-y-8">
+          
+          {/* KPI Stat Cards with Gradient Accents */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                <DollarSign className="w-6 h-6" />
-              </div>
+            
+            <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs text-gray-500 font-medium">Tổng Doanh Thu</span>
-                <h3 className="text-xl font-extrabold text-gray-900">{formatVND(totalRevenue)}</h3>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  Tổng Doanh Thu
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {formatVND(totalRevenue)}
+                </h3>
+                <span className="text-[11px] font-bold text-emerald-600 mt-1 flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5" /> +18.4% so với tuần trước
+                </span>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 shadow-xs">
+                <DollarSign className="w-6 h-6 stroke-[2.2]" />
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                <ShoppingBag className="w-6 h-6" />
-              </div>
+            <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs text-gray-500 font-medium">Tổng Đơn Đặt</span>
-                <h3 className="text-xl font-extrabold text-gray-900">{totalOrders} đơn</h3>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  Tổng Đơn Đặt Hàng
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {totalOrders} đơn
+                </h3>
+                <span className="text-[11px] font-bold text-indigo-600 mt-1 flex items-center gap-1">
+                  <ShoppingBag className="w-3.5 h-3.5" /> Tỷ lệ hoàn thành: 100%
+                </span>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-xs">
+                <ShoppingBag className="w-6 h-6 stroke-[2.2]" />
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                <CheckCircle className="w-6 h-6" />
-              </div>
+            <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs text-gray-500 font-medium">Đơn Hoàn Thành</span>
-                <h3 className="text-xl font-extrabold text-gray-900">{completedOrders} đơn</h3>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  Đơn Giao Thành Công
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {completedOrders} đơn
+                </h3>
+                <span className="text-[11px] font-bold text-emerald-600 mt-1 flex items-center gap-1">
+                  <CheckCircle className="w-3.5 h-3.5" /> Đã thu tiền thành công
+                </span>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 shadow-xs">
+                <CheckCircle className="w-6 h-6 stroke-[2.2]" />
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                <Clock className="w-6 h-6" />
-              </div>
+            <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs text-gray-500 font-medium">Chờ Xử Lý</span>
-                <h3 className="text-xl font-extrabold text-gray-900">{pendingOrders} đơn</h3>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  Đơn Đang Chờ Xử Lý
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {pendingOrders} đơn
+                </h3>
+                <span className="text-[11px] font-bold text-amber-600 mt-1 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" /> Cần nhân viên tiếp nhận
+                </span>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 shadow-xs">
+                <Clock className="w-6 h-6 stroke-[2.2]" />
               </div>
             </div>
+
           </div>
 
-          {/* Top Selling Products */}
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-500" />
-              Top 5 Món Bán Chạy Nhất Quán (Nguồn Thuật Toán Gợi Ý)
-            </h3>
+          {/* Revenue Share & Top Selling Dishe Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            {/* Top 5 Best Sellers (Recommendation Seed) */}
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <Award className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-slate-900 text-base">
+                      Top Món Bán Chạy Nhất Hệ Thống
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      Cung cấp dữ liệu huấn luyện cho thuật toán <strong className="text-brand-600">GoiYMonYeuThich</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-gray-600">
-                <thead className="bg-gray-50 text-gray-700 font-bold uppercase">
-                  <tr>
-                    <th className="py-3 px-4 rounded-l-xl">Món ăn</th>
-                    <th className="py-3 px-4">Giá bán</th>
-                    <th className="py-3 px-4">Lượt đặt thành công</th>
-                    <th className="py-3 px-4 rounded-r-xl">Đánh giá thực khách</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {products.slice(0, 5).map((p) => (
-                    <tr key={p.MaSanPham} className="hover:bg-gray-50/50">
-                      <td className="py-3 px-4 font-bold text-gray-900 flex items-center gap-3">
-                        <img src={p.HinhAnh} alt={p.TenSanPham} className="w-9 h-9 rounded-lg object-cover" />
-                        {p.TenSanPham}
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-brand-600">{formatVND(p.GiaGoc)}</td>
-                      <td className="py-3 px-4 font-bold text-emerald-600">{p.LuotDat || 95} lượt</td>
-                      <td className="py-3 px-4 font-bold text-amber-500">⭐ {p.Rating || 4.8} / 5.0</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-600">
+                  <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3 px-3 rounded-l-xl">Món ăn</th>
+                      <th className="py-3 px-3">Giá bán</th>
+                      <th className="py-3 px-3">Lượt gọi</th>
+                      <th className="py-3 px-3 rounded-r-xl">Đánh giá</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {products.slice(0, 5).map((p) => (
+                      <tr key={p.MaSanPham} className="hover:bg-slate-50/50">
+                        <td className="py-3 px-3 font-bold text-slate-900 flex items-center gap-2.5">
+                          <img src={p.HinhAnh} alt={p.TenSanPham} className="w-8 h-8 rounded-lg object-cover" />
+                          <span className="truncate max-w-[150px]">{p.TenSanPham}</span>
+                        </td>
+                        <td className="py-3 px-3 font-black text-brand-600">{formatVND(p.GiaGoc)}</td>
+                        <td className="py-3 px-3 font-extrabold text-indigo-600">{p.LuotDat || 95} lượt</td>
+                        <td className="py-3 px-3 font-black text-amber-500">⭐ {p.Rating || 4.8}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            {/* Category Performance Breakdown */}
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+              <h3 className="font-black text-slate-900 text-base flex items-center gap-2">
+                <FolderTree className="w-4 h-4 text-emerald-600" />
+                Cơ Cấu Thực Đơn Theo Danh Mục
+              </h3>
+
+              <div className="space-y-4 pt-2">
+                {categories.map((c) => {
+                  const itemCount = products.filter(p => p.MaDanhMuc === c.MaDanhMuc).length;
+                  const percentage = Math.round((itemCount / Math.max(1, products.length)) * 100);
+                  return (
+                    <div key={c.MaDanhMuc} className="space-y-1.5">
+                      <div className="flex justify-between text-xs font-bold text-slate-700">
+                        <span>{c.TenDanhMuc}</span>
+                        <span className="text-slate-400">{itemCount} món ({percentage}%)</span>
+                      </div>
+                      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 rounded-full"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
           </div>
+
         </div>
       )}
 
-      {/* Tab: Products */}
-      {activeTab === 'products' && (
+      {/* Tab: Products Management */}
+      {activeAdminTab === 'products' && (
         <div className="space-y-6">
-          {/* Add Product Form */}
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-600" />
-              Thêm Món Mới Vào Thực Đơn
+          
+          {/* Creator Form */}
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+            <h3 className="font-black text-slate-900 text-base flex items-center gap-2">
+              <Plus className="w-5 h-5 text-emerald-600" />
+              Thêm Món Mới Vào Cơ Sở Dữ Liệu (Bang SanPham)
             </h3>
 
-            <form onSubmit={handleCreateProduct} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <form onSubmit={handleCreateProduct} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold text-slate-700">
               <div>
-                <label className="font-semibold text-gray-600 block mb-1">Tên món ăn</label>
+                <label className="block mb-1.5">Tên món ăn</label>
                 <input
                   type="text"
                   required
                   value={newProdName}
                   onChange={(e) => setNewProdName(e.target.value)}
-                  placeholder="Ví dụ: Cà phê sữa tươi sương sáo"
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
+                  placeholder="Ví dụ: Cà phê kem muối dừa..."
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-gray-600 block mb-1">Danh mục</label>
+                <label className="block mb-1.5">Danh mục món</label>
                 <select
                   value={newProdCatId}
                   onChange={(e) => setNewProdCatId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 >
                   {categories.map((c) => (
                     <option key={c.MaDanhMuc} value={c.MaDanhMuc}>{c.TenDanhMuc}</option>
@@ -236,117 +287,138 @@ export default function AdminDashboard({
               </div>
 
               <div>
-                <label className="font-semibold text-gray-600 block mb-1">Giá gốc (VNĐ)</label>
+                <label className="block mb-1.5">Giá gốc niêm yết (VNĐ)</label>
                 <input
                   type="number"
                   required
                   value={newProdPrice}
                   onChange={(e) => setNewProdPrice(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="font-semibold text-gray-600 block mb-1">Mô tả nguyên liệu / hương vị</label>
+                <label className="block mb-1.5">Mô tả hương vị & nguyên liệu</label>
                 <input
                   type="text"
                   value={newProdDesc}
                   onChange={(e) => setNewProdDesc(e.target.value)}
-                  placeholder="Mô tả ngắn gọn về món ăn..."
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
+                  placeholder="Mô tả nguyên liệu tươi sạch, độ béo ngậy..."
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 />
               </div>
 
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors shadow-sm"
+                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-xs transition-colors shadow-md shadow-emerald-600/20 active:scale-95"
                 >
-                  Lưu Sản Phẩm Mới
+                  Lưu Món Mới
                 </button>
               </div>
             </form>
           </div>
 
-          {/* Product Table */}
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm overflow-x-auto">
-            <table className="w-full text-left text-xs text-gray-600">
-              <thead className="bg-gray-50 text-gray-700 font-bold uppercase">
-                <tr>
-                  <th className="py-3 px-4 rounded-l-xl">Mã</th>
-                  <th className="py-3 px-4">Tên sản phẩm</th>
-                  <th className="py-3 px-4">Danh mục</th>
-                  <th className="py-3 px-4">Giá niêm yết</th>
-                  <th className="py-3 px-4 rounded-r-xl text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {products.map((p) => {
-                  const cat = categories.find(c => c.MaDanhMuc === p.MaDanhMuc);
-                  return (
-                    <tr key={p.MaSanPham} className="hover:bg-gray-50/50">
-                      <td className="py-3 px-4 font-bold text-gray-900">#{p.MaSanPham}</td>
-                      <td className="py-3 px-4 font-semibold text-gray-800 flex items-center gap-2">
-                        <img src={p.HinhAnh} alt={p.TenSanPham} className="w-8 h-8 rounded-lg object-cover" />
-                        {p.TenSanPham}
-                      </td>
-                      <td className="py-3 px-4">{cat ? cat.TenDanhMuc : '-'}</td>
-                      <td className="py-3 px-4 font-bold text-brand-600">{formatVND(p.GiaGoc)}</td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => onDeleteProduct(p.MaSanPham)}
-                          className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition-colors"
-                          title="Xóa món"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {/* Table */}
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="font-black text-slate-900 text-base">
+                Danh Sách Món Ăn ({products.length} sản phẩm)
+              </h3>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder="Tìm tên món ăn..."
+                  className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 w-48"
+                />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-600">
+                <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-4 rounded-l-2xl">Mã</th>
+                    <th className="py-3 px-4">Tên sản phẩm</th>
+                    <th className="py-3 px-4">Danh mục</th>
+                    <th className="py-3 px-4">Giá niêm yết</th>
+                    <th className="py-3 px-4 rounded-r-2xl text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {products
+                    .filter(p => p.TenSanPham.toLowerCase().includes(productSearch.toLowerCase()))
+                    .map((p) => {
+                      const cat = categories.find(c => c.MaDanhMuc === p.MaDanhMuc);
+                      return (
+                        <tr key={p.MaSanPham} className="hover:bg-slate-50/50">
+                          <td className="py-3.5 px-4 font-black text-slate-900">#{p.MaSanPham}</td>
+                          <td className="py-3.5 px-4 font-bold text-slate-800 flex items-center gap-3">
+                            <img src={p.HinhAnh} alt={p.TenSanPham} className="w-9 h-9 rounded-xl object-cover shadow-2xs" />
+                            {p.TenSanPham}
+                          </td>
+                          <td className="py-3.5 px-4 font-medium">{cat ? cat.TenDanhMuc : '-'}</td>
+                          <td className="py-3.5 px-4 font-black text-brand-600">{formatVND(p.GiaGoc)}</td>
+                          <td className="py-3.5 px-4 text-right">
+                            <button
+                              onClick={() => onDeleteProduct(p.MaSanPham)}
+                              className="p-2 text-slate-300 hover:text-rose-600 rounded-xl transition-colors"
+                              title="Xóa món ăn"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
           </div>
+
         </div>
       )}
 
-      {/* Tab: Categories */}
-      {activeTab === 'categories' && (
+      {/* Tab: Categories Management */}
+      {activeAdminTab === 'categories' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-600" />
-              Thêm Danh Mục Mới
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+            <h3 className="font-black text-slate-900 text-base flex items-center gap-2">
+              <Plus className="w-5 h-5 text-emerald-600" />
+              Tạo Danh Mục Món Mới (Bang DanhMucSanPham)
             </h3>
 
-            <form onSubmit={handleCreateCategory} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <form onSubmit={handleCreateCategory} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold text-slate-700">
               <div>
-                <label className="font-semibold text-gray-600 block mb-1">Tên danh mục</label>
+                <label className="block mb-1.5">Tên danh mục</label>
                 <input
                   type="text"
                   required
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
-                  placeholder="Ví dụ: Sinh tố giải nhiệt"
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs"
+                  placeholder="Ví dụ: Sinh tố bơ sầu riêng..."
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-gray-600 block mb-1">Mô tả danh mục</label>
+                <label className="block mb-1.5">Mô tả danh mục</label>
                 <input
                   type="text"
                   value={newCatDesc}
                   onChange={(e) => setNewCatDesc(e.target.value)}
-                  placeholder="Mô tả hương vị..."
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs"
+                  placeholder="Mô tả nhóm hương vị..."
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
                 />
               </div>
 
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors shadow-sm"
+                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-xs transition-colors shadow-md shadow-emerald-600/20 active:scale-95"
                 >
                   Tạo Danh Mục
                 </button>
@@ -355,60 +427,140 @@ export default function AdminDashboard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {categories.map((c) => (
-              <div key={c.MaDanhMuc} className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start mb-2">
-                    <span className="font-extrabold text-gray-900 text-sm">#{c.MaDanhMuc} - {c.TenDanhMuc}</span>
-                    <button
-                      onClick={() => onDeleteCategory(c.MaDanhMuc)}
-                      className="text-gray-300 hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+            {categories.map((c) => {
+              const count = products.filter(p => p.MaDanhMuc === c.MaDanhMuc).length;
+              return (
+                <div key={c.MaDanhMuc} className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+                  <div>
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="font-black text-slate-900 text-sm">#{c.MaDanhMuc} - {c.TenDanhMuc}</span>
+                      <button
+                        onClick={() => onDeleteCategory(c.MaDanhMuc)}
+                        className="text-slate-300 hover:text-rose-600 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-400 line-clamp-2">{c.MoTa}</p>
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2">{c.MoTa}</p>
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="font-extrabold text-brand-600">{count} món</span>
+                    <span className="text-[11px] text-emerald-600 font-bold">✓ Đang mở bán</span>
+                  </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-gray-50 text-[11px] text-emerald-600 font-bold">
-                  ✓ Đang hiển thị trên menu
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Tab: Payroll */}
-      {activeTab === 'payroll' && (
-        <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-6">
-          <div>
-            <h3 className="font-bold text-gray-900 text-base">Bảng Lương Nhân Viên (Tháng 10/2026)</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Xử lý bảng lương tự động từ dữ liệu chấm công</p>
+      {/* Tab: System Orders Management */}
+      {activeAdminTab === 'orders' && (
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="font-black text-slate-900 text-base">
+              Toàn Bộ Đơn Hàng Hệ Thống ({orders.length} đơn)
+            </h3>
+            <div className="relative">
+              <input
+                type="text"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                placeholder="Tìm mã đơn, tên khách..."
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 w-48"
+              />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-gray-600">
-              <thead className="bg-gray-50 text-gray-700 font-bold uppercase">
+            <table className="w-full text-left text-xs text-slate-600">
+              <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 rounded-l-xl">Mã nhân sự</th>
-                  <th className="py-3 px-4">Họ và tên</th>
-                  <th className="py-3 px-4">Chức vụ</th>
-                  <th className="py-3 px-4">Tổng công tích lũy</th>
-                  <th className="py-3 px-4">Thực nhận lương</th>
-                  <th className="py-3 px-4 rounded-r-xl">Trạng thái chi trả</th>
+                  <th className="py-3 px-4 rounded-l-2xl">Mã đơn</th>
+                  <th className="py-3 px-4">Khách hàng</th>
+                  <th className="py-3 px-4">Tổng tiền</th>
+                  <th className="py-3 px-4">Thanh toán</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 rounded-r-2xl">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
+                {orders
+                  .filter(o => o.MaDonHang.toString().includes(orderSearch) || o.HoVaTen.toLowerCase().includes(orderSearch.toLowerCase()))
+                  .map((o) => (
+                    <tr key={o.MaDonHang} className="hover:bg-slate-50/50">
+                      <td className="py-3.5 px-4 font-black text-slate-900">#{o.MaDonHang}</td>
+                      <td className="py-3.5 px-4 font-bold text-slate-800">
+                        {o.HoVaTen} ({o.SoDienThoai})
+                      </td>
+                      <td className="py-3.5 px-4 font-black text-brand-600">{formatVND(o.TongThanhToan)}</td>
+                      <td className="py-3.5 px-4 font-medium">
+                        {o.PhuongThucThanhToan} ({o.TrangThaiThanhToan === 'DaThanhToan' ? 'Đã thanh toán' : 'Chưa'})
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 font-bold text-[11px] border">
+                          {o.TrangThaiDonHang}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <select
+                          value={o.TrangThaiDonHang}
+                          onChange={(e) => onUpdateOrderStatus(o.MaDonHang, e.target.value)}
+                          className="bg-white border border-slate-200 text-xs rounded-lg px-2 py-1 font-semibold"
+                        >
+                          <option value="ChoXuLy">ChoXuLy</option>
+                          <option value="DangCheBien">DangCheBien</option>
+                          <option value="DangGiao">DangGiao</option>
+                          <option value="HoanThanh">HoanThanh</option>
+                          <option value="DaHuy">DaHuy</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Payroll & Personnel Management */}
+      {activeAdminTab === 'payroll' && (
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
+          <div>
+            <h3 className="font-black text-slate-900 text-base">
+              Quản Lý Nhân Sự & Bảng Lương (Bang NhanVien & BangLuong)
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Hệ thống kết hợp dữ liệu bảng chấm công để tính tiền lương hàng tháng cho nhân viên
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-600">
+              <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
+                <tr>
+                  <th className="py-3 px-4 rounded-l-2xl">Mã NV</th>
+                  <th className="py-3 px-4">Họ và tên</th>
+                  <th className="py-3 px-4">Chức vụ công tác</th>
+                  <th className="py-3 px-4">Lương cơ bản</th>
+                  <th className="py-3 px-4">Tổng công tích lũy</th>
+                  <th className="py-3 px-4">Thực nhận</th>
+                  <th className="py-3 px-4 rounded-r-2xl">Trạng thái chi trả</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
                 {staffs.map((s) => (
-                  <tr key={s.MaNhanVien} className="hover:bg-gray-50/50">
-                    <td className="py-3 px-4 font-bold text-gray-900">NV-{s.MaNhanVien}</td>
-                    <td className="py-3 px-4 font-bold text-gray-800">{s.HoVaTen}</td>
-                    <td className="py-3 px-4">{s.ChucVu}</td>
-                    <td className="py-3 px-4 font-bold text-indigo-600">26.0 công</td>
-                    <td className="py-3 px-4 font-extrabold text-emerald-600">{formatVND(s.LuongCoBan)}</td>
-                    <td className="py-3 px-4">
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]">
-                        Đã chi trả thành công
+                  <tr key={s.MaNhanVien} className="hover:bg-slate-50/50">
+                    <td className="py-3.5 px-4 font-black text-slate-900">NV-{s.MaNhanVien}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-800">{s.HoVaTen}</td>
+                    <td className="py-3.5 px-4 font-medium">{s.ChucVu}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-800">{formatVND(s.LuongCoBan)}</td>
+                    <td className="py-3.5 px-4 font-black text-indigo-600">26.0 công</td>
+                    <td className="py-3.5 px-4 font-black text-emerald-600 text-sm">{formatVND(s.LuongCoBan)}</td>
+                    <td className="py-3.5 px-4">
+                      <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black border border-emerald-200 text-[11px]">
+                        ✓ Đã chi trả tháng 10/2026
                       </span>
                     </td>
                   </tr>

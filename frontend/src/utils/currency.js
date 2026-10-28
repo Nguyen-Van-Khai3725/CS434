@@ -21,3 +21,4 @@ export function formatDate(dateString) {
     minute: '2-digit'
   }).format(date);
 }
+

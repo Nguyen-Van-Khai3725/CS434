@@ -10,21 +10,21 @@ export default function CustomerLayout({
   onRemoveItem,
   isCartOpen,
   setIsCartOpen,
-  currentRole,
-  onSwitchRole
+  currentUser,
+  onLogout
 }) {
   const cartCount = cartItems.reduce((acc, item) => acc + item.SoLuong, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-orange-50/20">
+    <div className="min-h-screen flex flex-col bg-slate-50/60 selection:bg-brand-500 selection:text-white">
       <Navbar
         cartCount={cartCount}
-        currentRole={currentRole}
-        onSwitchRole={onSwitchRole}
+        currentUser={currentUser}
+        onLogout={onLogout}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
         {children}
       </main>
 

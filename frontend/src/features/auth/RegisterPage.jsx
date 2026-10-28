@@ -108,3 +108,4 @@ export default function RegisterPage({ onLoginSuccess }) {
     </div>
   );
 }
+

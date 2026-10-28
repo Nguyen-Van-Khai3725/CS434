@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { initialMockState } from '../services/api';
 
 // Layouts
@@ -19,17 +19,49 @@ import RegisterPage from '../features/auth/RegisterPage';
 
 // Components
 import ProductModal from '../components/ProductModal';
+import Toast from '../components/Toast';
 
 export default function AppRoutes() {
-  // Global State
+  const navigate = useNavigate();
+
+  // Toast Notification state
+  const [toast, setToast] = useState({ message: '', type: 'success' });
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast({ message: '', type: 'success' }), 3500);
+  };
+
+  // Current Logged-in User State (Persisted in localStorage)
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = localStorage.getItem('fnb_user');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { }
+    }
+    // Default initial user is Customer for browsing
+    return {
+      id: 3,
+      name: 'Nguyễn Văn Khách',
+      email: 'khachhang@fnb.vn',
+      role: 'KhachHang'
+    };
+  });
+
+  // Save on change
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem('fnb_user', JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem('fnb_user');
+    }
+  }, [currentUser]);
+
+  // Tab states for Admin & Staff layouts
+  const [activeAdminTab, setActiveAdminTab] = useState('overview');
+  const [activeStaffTab, setActiveStaffTab] = useState('orders');
+
+  // Master Data State
   const [categories, setCategories] = useState(initialMockState.categories);
   const [products, setProducts] = useState(initialMockState.products);
-  const [currentRole, setCurrentRole] = useState('KhachHang'); // KhachHang, NhanVien, QuanTriVien
-  const [user, setUser] = useState({
-    name: 'Nguyễn Văn Khách',
-    email: 'khachhang@fnb.vn',
-    role: 'KhachHang'
-  });
 
   // Cart State
   const [cartItems, setCartItems] = useState([
@@ -104,9 +136,20 @@ export default function AppRoutes() {
   ]);
 
   // Handlers
+  const handleLoginSuccess = (userData) => {
+    setCurrentUser(userData);
+    showToast(`Đăng nhập thành công với vai trò ${userData.role === 'QuanTriVien' ? 'Admin' : userData.role === 'NhanVien' ? 'Nhân Viên' : 'Khách Hàng'}!`);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem('fnb_user');
+    showToast('Đã đăng xuất tài khoản an toàn.', 'info');
+    navigate('/login');
+  };
+
   const handleAddToCart = (newItem) => {
     setCartItems(prev => {
-      // Check if identical item (same id, size, and options) exists
       const existing = prev.find(
         i => i.MaSanPham === newItem.MaSanPham &&
              i.MaKichThuoc === newItem.MaKichThuoc &&
@@ -117,12 +160,14 @@ export default function AppRoutes() {
       }
       return [{ ...newItem, MaChiTietGioHang: Date.now() }, ...prev];
     });
+    showToast(`Đã thêm "${newItem.TenSanPham}" vào giỏ hàng!`);
     setIsCartOpen(true);
   };
 
   const handleUpdateQuantity = (id, newQty) => {
     if (newQty <= 0) {
       setCartItems(prev => prev.filter(i => i.MaChiTietGioHang !== id));
+      showToast('Đã xóa món khỏi giỏ hàng', 'info');
     } else {
       setCartItems(prev => prev.map(i => i.MaChiTietGioHang === id ? { ...i, SoLuong: newQty } : i));
     }
@@ -130,18 +175,22 @@ export default function AppRoutes() {
 
   const handleRemoveItem = (id) => {
     setCartItems(prev => prev.filter(i => i.MaChiTietGioHang !== id));
+    showToast('Đã xóa món khỏi giỏ hàng', 'info');
   };
 
   const handleAddOrder = (newOrder) => {
     setOrders(prev => [newOrder, ...prev]);
+    showToast(`Đặt đơn hàng #${newOrder.MaDonHang} thành công!`);
   };
 
   const handleCancelOrder = (orderId) => {
     setOrders(prev => prev.map(o => o.MaDonHang === orderId ? { ...o, TrangThaiDonHang: 'DaHuy' } : o));
+    showToast(`Đã hủy đơn hàng #${orderId}`, 'info');
   };
 
   const handleUpdateOrderStatus = (orderId, newStatus) => {
     setOrders(prev => prev.map(o => o.MaDonHang === orderId ? { ...o, TrangThaiDonHang: newStatus } : o));
+    showToast(`Đã cập nhật trạng thái đơn #${orderId} -> ${newStatus}!`);
   };
 
   const handleClockIn = () => {
@@ -151,34 +200,54 @@ export default function AppRoutes() {
       MaNhanVien: 1,
       NgayLamViec: today,
       GioVao: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-      GioRa: 'Đang làm việc',
+      GioRa: 'Đang trực quầy',
       SoCong: 1.0,
       TinhTrang: 'DungGio',
-      GhiChu: 'Điểm danh trực tuyến hôm nay'
+      GhiChu: 'Điểm danh vào ca làm trực tuyến'
     };
     setTimesheets(prev => [newRecord, ...prev]);
+    showToast('Điểm danh vào ca hôm nay thành công!');
   };
 
   // Admin handlers
-  const handleAddCategory = (newCat) => setCategories(prev => [...prev, newCat]);
-  const handleDeleteCategory = (catId) => setCategories(prev => prev.filter(c => c.MaDanhMuc !== catId));
-  const handleAddProduct = (newProd) => setProducts(prev => [newProd, ...prev]);
-  const handleDeleteProduct = (prodId) => setProducts(prev => prev.filter(p => p.MaSanPham !== prodId));
+  const handleAddCategory = (newCat) => {
+    setCategories(prev => [...prev, newCat]);
+    showToast(`Đã tạo danh mục "${newCat.TenDanhMuc}"!`);
+  };
+  const handleDeleteCategory = (catId) => {
+    setCategories(prev => prev.filter(c => c.MaDanhMuc !== catId));
+    showToast('Đã xóa danh mục!', 'info');
+  };
+  const handleAddProduct = (newProd) => {
+    setProducts(prev => [newProd, ...prev]);
+    showToast(`Đã thêm món "${newProd.TenSanPham}" vào thực đơn!`);
+  };
+  const handleDeleteProduct = (prodId) => {
+    setProducts(prev => prev.filter(p => p.MaSanPham !== prodId));
+    showToast('Đã xóa món ăn!', 'info');
+  };
 
-  // Recommendation items calculation
+  // Recommendations: Personalized items matching user orders & best sellers
   const recommendationItems = products.slice(0, 4).map((p, idx) => ({
     ...p,
     LyDoGoiY: idx === 0
       ? 'Dựa trên sở thích trà sữa bạn đã đặt gần đây'
       : idx === 1
       ? 'Món cùng danh mục thanh mát được yêu thích'
-      : 'Best-seller bán chạy nhất trong tuần'
+      : 'Best-seller 5 sao bán chạy nhất trong ngày'
   }));
 
   return (
     <>
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast({ message: '', type: 'success' })}
+      />
+
       <Routes>
-        {/* Customer Routes */}
+        {/* Customer Storefront Routes */}
         <Route
           path="/"
           element={
@@ -188,8 +257,8 @@ export default function AppRoutes() {
               onRemoveItem={handleRemoveItem}
               isCartOpen={isCartOpen}
               setIsCartOpen={setIsCartOpen}
-              currentRole={currentRole}
-              onSwitchRole={setCurrentRole}
+              currentUser={currentUser}
+              onLogout={handleLogout}
             >
               <MenuPage
                 categories={categories}
@@ -209,8 +278,8 @@ export default function AppRoutes() {
               onRemoveItem={handleRemoveItem}
               isCartOpen={isCartOpen}
               setIsCartOpen={setIsCartOpen}
-              currentRole={currentRole}
-              onSwitchRole={setCurrentRole}
+              currentUser={currentUser}
+              onLogout={handleLogout}
             >
               <RecommendationSection
                 recommendations={recommendationItems}
@@ -229,8 +298,8 @@ export default function AppRoutes() {
               onRemoveItem={handleRemoveItem}
               isCartOpen={isCartOpen}
               setIsCartOpen={setIsCartOpen}
-              currentRole={currentRole}
-              onSwitchRole={setCurrentRole}
+              currentUser={currentUser}
+              onLogout={handleLogout}
             >
               <CheckoutPage
                 cartItems={cartItems}
@@ -250,8 +319,8 @@ export default function AppRoutes() {
               onRemoveItem={handleRemoveItem}
               isCartOpen={isCartOpen}
               setIsCartOpen={setIsCartOpen}
-              currentRole={currentRole}
-              onSwitchRole={setCurrentRole}
+              currentUser={currentUser}
+              onLogout={handleLogout}
             >
               <CustomerOrdersPage
                 orders={orders}
@@ -261,72 +330,77 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Staff Routes */}
+        {/* Staff Routes (Strict RBAC: NhanVien or QuanTriVien) */}
         <Route
           path="/staff"
           element={
-            <StaffLayout onSwitchRole={setCurrentRole}>
-              <StaffDashboard
-                orders={orders}
-                onUpdateOrderStatus={handleUpdateOrderStatus}
-                timesheets={timesheets}
-                onClockIn={handleClockIn}
-              />
-            </StaffLayout>
+            currentUser?.role === 'NhanVien' || currentUser?.role === 'QuanTriVien' ? (
+              <StaffLayout
+                currentUser={currentUser}
+                onLogout={handleLogout}
+                activeStaffTab={activeStaffTab}
+                setActiveStaffTab={setActiveStaffTab}
+              >
+                <StaffDashboard
+                  orders={orders}
+                  onUpdateOrderStatus={handleUpdateOrderStatus}
+                  timesheets={timesheets}
+                  onClockIn={handleClockIn}
+                  activeStaffTab={activeStaffTab}
+                />
+              </StaffLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
-        <Route path="/staff/*" element={<Navigate to="/staff" replace />} />
 
-        {/* Admin Routes */}
+        {/* Admin Routes (Strict RBAC: QuanTriVien ONLY) */}
         <Route
           path="/admin"
           element={
-            <AdminLayout onSwitchRole={setCurrentRole}>
-              <AdminDashboard
-                categories={categories}
-                products={products}
-                orders={orders}
-                staffs={staffs}
-                payrolls={payrolls}
-                onAddCategory={handleAddCategory}
-                onDeleteCategory={handleDeleteCategory}
-                onAddProduct={handleAddProduct}
-                onDeleteProduct={handleDeleteProduct}
-              />
-            </AdminLayout>
+            currentUser?.role === 'QuanTriVien' ? (
+              <AdminLayout
+                currentUser={currentUser}
+                onLogout={handleLogout}
+                activeAdminTab={activeAdminTab}
+                setActiveAdminTab={setActiveAdminTab}
+              >
+                <AdminDashboard
+                  categories={categories}
+                  products={products}
+                  orders={orders}
+                  staffs={staffs}
+                  payrolls={payrolls}
+                  onAddCategory={handleAddCategory}
+                  onDeleteCategory={handleDeleteCategory}
+                  onAddProduct={handleAddProduct}
+                  onDeleteProduct={handleDeleteProduct}
+                  onUpdateOrderStatus={handleUpdateOrderStatus}
+                  activeAdminTab={activeAdminTab}
+                />
+              </AdminLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
-        <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
 
         {/* Auth Routes */}
         <Route
           path="/login"
-          element={
-            <LoginPage
-              onLoginSuccess={({ email, role, name }) => {
-                setUser({ email, role, name });
-                setCurrentRole(role);
-              }}
-            />
-          }
+          element={<LoginPage onLoginSuccess={handleLoginSuccess} />}
         />
         <Route
           path="/register"
-          element={
-            <RegisterPage
-              onLoginSuccess={({ email, role, name }) => {
-                setUser({ email, role, name });
-                setCurrentRole(role);
-              }}
-            />
-          }
+          element={<RegisterPage onLoginSuccess={handleLoginSuccess} />}
         />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* Modal for Selecting Product Size & Toppings */}
+      {/* Product Customization Modal (Sizes & Toppings) */}
       {selectedProduct && (
         <ProductModal
           product={selectedProduct}

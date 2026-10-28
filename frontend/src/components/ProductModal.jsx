@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { X, Minus, Plus, ShoppingBag, Check } from 'lucide-react';
+import { X, Minus, Plus, ShoppingBag, Check, Sparkles } from 'lucide-react';
 import { formatVND } from '../utils/currency';
 
 export default function ProductModal({ product, onClose, onAddToCart }) {
@@ -15,7 +15,6 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
   const [selectedOptions, setSelectedOptions] = useState(() => {
     const initial = {};
     optionGroups.forEach(g => {
-      // If required, pick first option
       if (g.BatBuocChon && g.Options && g.Options.length > 0) {
         initial[g.MaNhomTuyChon] = [g.Options[0]];
       } else {
@@ -35,11 +34,9 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
       const exists = current.some(o => o.MaTuyChon === option.MaTuyChon);
 
       if (group.BatBuocChon || group.SoLuongToiDa === 1) {
-        // Single choice selection
         return { ...prev, [group.MaNhomTuyChon]: [option] };
       }
 
-      // Multi-choice selection
       if (exists) {
         return {
           ...prev,
@@ -47,7 +44,7 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
         };
       } else {
         const max = group.SoLuongToiDa || 99;
-        if (current.length >= max) return prev; // Limit reached
+        if (current.length >= max) return prev;
         return {
           ...prev,
           [group.MaNhomTuyChon]: [...current, option]
@@ -62,7 +59,6 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
     if (selectedSize && selectedSize.GiaTangThem) {
       base += Number(selectedSize.GiaTangThem);
     }
-    // Add toppings
     Object.values(selectedOptions).forEach(opts => {
       opts.forEach(opt => {
         if (opt.GiaTangThem) base += Number(opt.GiaTangThem);
@@ -94,11 +90,11 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up border border-slate-100">
         
-        {/* Header */}
-        <div className="relative aspect-video w-full bg-orange-100 overflow-hidden shrink-0">
+        {/* Header Photo */}
+        <div className="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0">
           <img
             src={product.HinhAnh}
             alt={product.TenSanPham}
@@ -106,13 +102,14 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
           />
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-md transition-colors"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white flex items-center justify-center backdrop-blur-md transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white">
-            <h2 className="text-xl font-bold">{product.TenSanPham}</h2>
-            <p className="text-xs text-orange-200 line-clamp-1">{product.MoTa}</p>
+
+          <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent text-white">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">{product.TenSanPham}</h2>
+            <p className="text-xs text-orange-200 line-clamp-1 mt-0.5">{product.MoTa}</p>
           </div>
         </div>
 
@@ -122,10 +119,14 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
           {/* Sizes */}
           {sizes.length > 0 && (
             <div>
-              <h4 className="text-sm font-bold text-gray-900 mb-2.5 flex items-center justify-between">
-                <span>Chọn Kích Thước (Size)</span>
-                <span className="text-xs font-normal text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">Bắt buộc</span>
-              </h4>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                  1. Chọn Kích Thước (Size)
+                </h4>
+                <span className="text-[10px] font-black uppercase text-brand-600 bg-brand-50 border border-brand-200/60 px-2 py-0.5 rounded-md">
+                  Bắt buộc
+                </span>
+              </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {sizes.map((s) => {
                   const isSelected = selectedSize?.MaKichThuoc === s.MaKichThuoc;
@@ -134,14 +135,14 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
                       key={s.MaKichThuoc}
                       type="button"
                       onClick={() => setSelectedSize(s)}
-                      className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between ${
+                      className={`p-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center justify-between ${
                         isSelected
-                          ? 'border-brand-500 bg-brand-50/50 text-brand-900 font-bold ring-2 ring-brand-500/20'
-                          : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                          ? 'border-brand-500 bg-brand-50/60 text-brand-950 font-black ring-2 ring-brand-500/20 shadow-xs'
+                          : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-slate-50/50'
                       }`}
                     >
-                      <span className="text-sm">{s.TenKichThuoc}</span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs sm:text-sm">{s.TenKichThuoc}</span>
+                      <span className="text-[11px] font-bold text-slate-500">
                         {s.GiaTangThem > 0 ? `+${formatVND(s.GiaTangThem)}` : 'Gốc'}
                       </span>
                     </button>
@@ -152,22 +153,24 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
           )}
 
           {/* Option Groups */}
-          {optionGroups.map((group) => {
+          {optionGroups.map((group, gIdx) => {
             const currentSelected = selectedOptions[group.MaNhomTuyChon] || [];
             return (
               <div key={group.MaNhomTuyChon}>
-                <div className="flex items-center justify-between mb-2.5">
-                  <h4 className="text-sm font-bold text-gray-900">{group.TenNhom}</h4>
-                  <span className="text-xs text-gray-500">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                    {gIdx + 2}. {group.TenNhom}
+                  </h4>
+                  <span className="text-[10px] font-bold text-slate-400">
                     {group.BatBuocChon ? (
-                      <span className="text-brand-600 font-semibold bg-brand-50 px-2 py-0.5 rounded-md">Chọn 1</span>
+                      <span className="text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md font-bold">Chọn 1</span>
                     ) : (
-                      `Tối đa ${group.SoLuongToiDa || 1} lựa chọn`
+                      `Tối đa ${group.SoLuongToiDa || 1} món`
                     )}
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {(group.Options || []).map((opt) => {
                     const isChecked = currentSelected.some(o => o.MaTuyChon === opt.MaTuyChon);
                     return (
@@ -175,18 +178,18 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
                         key={opt.MaTuyChon}
                         type="button"
                         onClick={() => handleToggleOption(group, opt)}
-                        className={`w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-colors text-sm ${
+                        className={`w-full p-3 rounded-2xl border flex items-center justify-between text-left transition-all duration-150 text-xs sm:text-sm ${
                           isChecked
-                            ? 'border-brand-500 bg-brand-50/40 text-brand-900 font-semibold'
-                            : 'border-gray-100 hover:border-gray-200 text-gray-700'
+                            ? 'border-brand-500 bg-brand-50/40 text-brand-950 font-bold shadow-xs'
+                            : 'border-slate-200/80 hover:border-slate-300 text-slate-700 bg-white'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-3">
                           <div
                             className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
                               isChecked
                                 ? 'bg-brand-500 border-brand-500 text-white'
-                                : 'border-gray-300'
+                                : 'border-slate-300'
                             }`}
                           >
                             {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -194,7 +197,7 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
                           <span>{opt.TenTuyChon}</span>
                         </div>
                         {opt.GiaTangThem > 0 && (
-                          <span className="text-xs text-brand-600 font-medium">
+                          <span className="text-xs text-brand-600 font-black">
                             +{formatVND(opt.GiaTangThem)}
                           </span>
                         )}
@@ -208,38 +211,39 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
 
           {/* Special Notes */}
           <div>
-            <label className="text-sm font-bold text-gray-900 block mb-1.5">
+            <label className="text-xs font-black text-slate-900 uppercase tracking-wider block mb-2">
               Ghi chú cho quán (nếu có)
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Ví dụ: Giao ít đá, để trân châu riêng..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              placeholder="Ví dụ: Giao ít đá, để trân châu riêng, mang thêm ống hút to..."
+              className="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50"
             />
           </div>
 
         </div>
 
-        {/* Footer with Qty & Add to Cart */}
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center gap-4 shrink-0">
+        {/* Footer with Quantity Controls & Add to Cart */}
+        <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex items-center gap-4 shrink-0">
+          
           {/* Quantity Controls */}
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-2xl p-1 shadow-sm">
+          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl p-1 shadow-xs">
             <button
               type="button"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="w-8 h-8 rounded-xl hover:bg-gray-100 flex items-center justify-center text-gray-600 active:scale-95 transition-transform"
+              className="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-600 active:scale-90 transition-transform"
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="w-4 h-4 stroke-[2.5]" />
             </button>
-            <span className="w-7 text-center font-bold text-sm text-gray-800">{quantity}</span>
+            <span className="w-8 text-center font-black text-sm text-slate-900">{quantity}</span>
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
-              className="w-8 h-8 rounded-xl hover:bg-gray-100 flex items-center justify-center text-gray-600 active:scale-95 transition-transform"
+              className="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-600 active:scale-90 transition-transform"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
 
@@ -247,14 +251,15 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-brand-600 to-orange-500 hover:from-brand-500 hover:to-orange-400 text-white font-bold text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-all flex items-center justify-between"
+            className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-brand-600 to-orange-500 hover:from-brand-500 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-500/25 active:scale-[0.98] transition-all flex items-center justify-between"
           >
-            <span className="flex items-center gap-1.5">
-              <ShoppingBag className="w-4 h-4" />
-              Thêm vào giỏ hàng
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
+              Thêm Vào Giỏ Hàng
             </span>
-            <span>{formatVND(totalPrice)}</span>
+            <span className="font-black text-base">{formatVND(totalPrice)}</span>
           </button>
+
         </div>
 
       </div>
