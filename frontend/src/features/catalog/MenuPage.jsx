@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Search,
   Sparkles,
@@ -14,7 +14,11 @@ import {
   Plus,
   Percent,
   Tag,
-  ArrowDown
+  ArrowDown,
+  ChevronDown,
+  Check,
+  TrendingDown,
+  TrendingUp
 } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import { formatVND } from '../../utils/currency';
@@ -43,6 +47,27 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
   const [activeCategory, setActiveCategory] = useState(0); // 0 = Tất cả
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('popular'); // 'popular', 'price-asc', 'price-desc', 'rating'
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const sortRef = useRef(null);
+
+  // Criteria options for the custom combobox
+  const sortOptions = [
+    { value: 'popular', label: 'Bán chạy nhất (Lượt đặt cao)', icon: Flame, color: 'text-rose-500', bg: 'bg-rose-50' },
+    { value: 'rating', label: 'Đánh giá cao nhất (5 sao)', icon: Star, color: 'text-amber-500', bg: 'bg-amber-50' },
+    { value: 'price-asc', label: 'Giá: Thấp đến cao', icon: TrendingDown, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+    { value: 'price-desc', label: 'Giá: Cao đến thấp', icon: TrendingUp, color: 'text-blue-500', bg: 'bg-blue-50' }
+  ];
+
+  // Close combobox dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (sortRef.current && !sortRef.current.contains(event.target)) {
+        setIsSortOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Curated Best-Seller Combos with verified genuine food/beverage photography
   const bestSellerCombos = [
@@ -326,20 +351,85 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
             )}
           </div>
 
-          {/* Sắp Xếp: Bán Chạy Nhất Selector */}
-          <div className="flex items-center gap-2 shrink-0 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 self-end sm:self-auto">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-xs font-bold text-slate-600 whitespace-nowrap">Sắp xếp:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-transparent text-slate-800 text-xs font-bold focus:outline-none cursor-pointer"
+          {/* Custom Combobox Dropdown: Sắp xếp thực đơn (Thay thế hộp select xám cứng thô của trình duyệt) */}
+          <div className="relative shrink-0 self-end sm:self-auto" ref={sortRef}>
+            <button
+              type="button"
+              onClick={() => setIsSortOpen((prev) => !prev)}
+              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border transition-all duration-200 select-none text-xs sm:text-sm font-bold shadow-2xs cursor-pointer ${
+                isSortOpen
+                  ? 'bg-orange-50/90 border-brand-500 ring-2 ring-brand-500/20 text-brand-600'
+                  : 'bg-slate-50 border-slate-200 hover:border-brand-400 text-slate-700 hover:bg-orange-50/40'
+              }`}
             >
-              <option value="popular">Bán chạy nhất (Lượt đặt cao)</option>
-              <option value="rating">Đánh giá cao nhất (5 sao)</option>
-              <option value="price-asc">Giá: Thấp đến cao</option>
-              <option value="price-desc">Giá: Cao đến thấp</option>
-            </select>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="text-xs text-slate-500 font-semibold hidden md:inline">Sắp xếp:</span>
+
+              <div className="flex items-center gap-1.5 font-extrabold text-slate-800">
+                {(() => {
+                  const current = sortOptions.find((o) => o.value === sortBy) || sortOptions[0];
+                  const CurIcon = current.icon;
+                  return (
+                    <>
+                      <CurIcon className={`w-3.5 h-3.5 ${current.color}`} />
+                      <span className="truncate max-w-[150px] sm:max-w-none">{current.label}</span>
+                    </>
+                  );
+                })()}
+              </div>
+
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
+                  isSortOpen ? 'rotate-180 text-brand-600' : ''
+                }`}
+              />
+            </button>
+
+            {/* Custom Dropdown Floating Menu */}
+            {isSortOpen && (
+              <div className="absolute right-0 top-full mt-2 w-64 sm:w-72 bg-white/95 backdrop-blur-md rounded-2xl p-1.5 border border-slate-200 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider px-3 py-2 border-b border-slate-100 flex items-center justify-between">
+                  <span>Sắp xếp thực đơn theo</span>
+                  <SlidersHorizontal className="w-3 h-3 text-slate-400" />
+                </div>
+
+                <div className="space-y-1 mt-1">
+                  {sortOptions.map((opt) => {
+                    const isSelected = sortBy === opt.value;
+                    const Icon = opt.icon;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setSortBy(opt.value);
+                          setIsSortOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-xs font-black'
+                            : 'text-slate-700 hover:bg-orange-50 hover:text-brand-600'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isSelected ? 'bg-white/20 text-white' : `${opt.bg} ${opt.color}`
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="text-left">
+                            <span className="block leading-tight">{opt.label}</span>
+                          </div>
+                        </div>
+                        {isSelected && <Check className="w-4 h-4 text-white stroke-[3] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
         </div>
