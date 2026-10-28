@@ -31,19 +31,13 @@ export default function AppRoutes() {
     setTimeout(() => setToast({ message: '', type: 'success' }), 3500);
   };
 
-  // Current Logged-in User State (Persisted in localStorage)
+  // Current Logged-in User State (Persisted in localStorage, defaults to null for Login First)
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = localStorage.getItem('fnb_user');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { }
     }
-    // Default initial user is Customer for browsing
-    return {
-      id: 3,
-      name: 'Nguyễn Văn Khách',
-      email: 'khachhang@fnb.vn',
-      role: 'KhachHang'
-    };
+    return null;
   });
 
   // Save on change
@@ -247,86 +241,102 @@ export default function AppRoutes() {
       />
 
       <Routes>
-        {/* Customer Storefront Routes */}
+        {/* Customer Storefront Routes (Requires login) */}
         <Route
           path="/"
           element={
-            <CustomerLayout
-              cartItems={cartItems}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemoveItem={handleRemoveItem}
-              isCartOpen={isCartOpen}
-              setIsCartOpen={setIsCartOpen}
-              currentUser={currentUser}
-              onLogout={handleLogout}
-            >
-              <MenuPage
-                categories={categories}
-                products={products}
-                onSelectProduct={setSelectedProduct}
-              />
-            </CustomerLayout>
+            currentUser ? (
+              <CustomerLayout
+                cartItems={cartItems}
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                isCartOpen={isCartOpen}
+                setIsCartOpen={setIsCartOpen}
+                currentUser={currentUser}
+                onLogout={handleLogout}
+              >
+                <MenuPage
+                  categories={categories}
+                  products={products}
+                  onSelectProduct={setSelectedProduct}
+                />
+              </CustomerLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/recommendations"
           element={
-            <CustomerLayout
-              cartItems={cartItems}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemoveItem={handleRemoveItem}
-              isCartOpen={isCartOpen}
-              setIsCartOpen={setIsCartOpen}
-              currentUser={currentUser}
-              onLogout={handleLogout}
-            >
-              <RecommendationSection
-                recommendations={recommendationItems}
-                onSelectProduct={setSelectedProduct}
-              />
-            </CustomerLayout>
+            currentUser ? (
+              <CustomerLayout
+                cartItems={cartItems}
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                isCartOpen={isCartOpen}
+                setIsCartOpen={setIsCartOpen}
+                currentUser={currentUser}
+                onLogout={handleLogout}
+              >
+                <RecommendationSection
+                  recommendations={recommendationItems}
+                  onSelectProduct={setSelectedProduct}
+                />
+              </CustomerLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/checkout"
           element={
-            <CustomerLayout
-              cartItems={cartItems}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemoveItem={handleRemoveItem}
-              isCartOpen={isCartOpen}
-              setIsCartOpen={setIsCartOpen}
-              currentUser={currentUser}
-              onLogout={handleLogout}
-            >
-              <CheckoutPage
+            currentUser ? (
+              <CustomerLayout
                 cartItems={cartItems}
-                onClearCart={() => setCartItems([])}
-                onAddOrder={handleAddOrder}
-              />
-            </CustomerLayout>
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                isCartOpen={isCartOpen}
+                setIsCartOpen={setIsCartOpen}
+                currentUser={currentUser}
+                onLogout={handleLogout}
+              >
+                <CheckoutPage
+                  cartItems={cartItems}
+                  onClearCart={() => setCartItems([])}
+                  onAddOrder={handleAddOrder}
+                />
+              </CustomerLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/my-orders"
           element={
-            <CustomerLayout
-              cartItems={cartItems}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemoveItem={handleRemoveItem}
-              isCartOpen={isCartOpen}
-              setIsCartOpen={setIsCartOpen}
-              currentUser={currentUser}
-              onLogout={handleLogout}
-            >
-              <CustomerOrdersPage
-                orders={orders}
-                onCancelOrder={handleCancelOrder}
-              />
-            </CustomerLayout>
+            currentUser ? (
+              <CustomerLayout
+                cartItems={cartItems}
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                isCartOpen={isCartOpen}
+                setIsCartOpen={setIsCartOpen}
+                currentUser={currentUser}
+                onLogout={handleLogout}
+              >
+                <CustomerOrdersPage
+                  orders={orders}
+                  onCancelOrder={handleCancelOrder}
+                />
+              </CustomerLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
@@ -389,15 +399,36 @@ export default function AppRoutes() {
         {/* Auth Routes */}
         <Route
           path="/login"
-          element={<LoginPage onLoginSuccess={handleLoginSuccess} />}
+          element={
+            currentUser ? (
+              <Navigate
+                to={
+                  currentUser.role === 'QuanTriVien'
+                    ? '/admin'
+                    : currentUser.role === 'NhanVien'
+                    ? '/staff'
+                    : '/'
+                }
+                replace
+              />
+            ) : (
+              <LoginPage onLoginSuccess={handleLoginSuccess} />
+            )
+          }
         />
         <Route
           path="/register"
-          element={<RegisterPage onLoginSuccess={handleLoginSuccess} />}
+          element={
+            currentUser ? (
+              <Navigate to="/" replace />
+            ) : (
+              <RegisterPage onLoginSuccess={handleLoginSuccess} />
+            )
+          }
         />
 
         {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={currentUser ? "/" : "/login"} replace />} />
       </Routes>
 
       {/* Product Customization Modal (Sizes & Toppings) */}
