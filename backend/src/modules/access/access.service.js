@@ -1,0 +1,134 @@
+const bcrypt = require('bcryptjs');
+const { signToken } = require('../../config/jwt');
+const mockStore = require('../../common/mockData');
+const { query, getIsConnected } = require('../../config/database');
+
+class AccessService {
+  async dangKy({ HoVaTen, Email, MatKhau, SoDienThoai }) {
+    if (getIsConnected()) {
+      const existing = await query('SELECT MaNguoiDung FROM NguoiDung WHERE Email = ?', [Email]);
+      if (existing && existing.length > 0) {
+        throw new Error('Email này đã được đăng ký');
+      }
+      const hashed = await bcrypt.hash(MatKhau, 10);
+      const res = await query(
+        'INSERT INTO NguoiDung (MaVaiTro, HoVaTen, Email, MatKhau, SoDienThoai) VALUES (?, ?, ?, ?, ?)',
+        [3, HoVaTen, Email, hashed, SoDienThoai || '']
+      );
+      return { MaNguoiDung: res.insertId, Email, HoVaTen, VaiTro: 'KhachHang' };
+    }
+
+    // In-memory fallback
+    const exists = mockStore.users.find(u => u.Email.toLowerCase() === Email.toLowerCase());
+    if (exists) {
+      throw new Error('Email này đã được đăng ký');
+    }
+    const hashed = await bcrypt.hash(MatKhau, 10);
+    const newUser = {
+      MaNguoiDung: mockStore.users.length + 1,
+      MaVaiTro: 3,
+      HoVaTen,
+      Email,
+      MatKhau: hashed,
+      SoDienThoai: SoDienThoai || '',
+      TrangThaiHoatDong: 1
+    };
+    mockStore.users.push(newUser);
+    return { MaNguoiDung: newUser.MaNguoiDung, Email, HoVaTen, VaiTro: 'KhachHang' };
+  }
+
+  async dangNhap({ Email, MatKhau }) {
+    let user = null;
+    let roleName = 'KhachHang';
+
+    if (getIsConnected()) {
+      const rows = await query(
+        `SELECT u.*, v.TenVaiTro FROM NguoiDung u 
+         JOIN VaiTro v ON u.MaVaiTro = v.MaVaiTro 
+         WHERE u.Email = ?`,
+        [Email]
+      );
+      if (rows && rows.length > 0) {
+        user = rows[0];
+        roleName = user.TenVaiTro;
+      }
+    } else {
+      user = mockStore.users.find(u => u.Email.toLowerCase() === Email.toLowerCase());
+      if (user) {
+        const r = mockStore.roles.find(role => role.MaVaiTro === user.MaVaiTro);
+        roleName = r ? r.TenVaiTro : 'KhachHang';
+      }
+    }
+
+    if (!user) {
+      throw new Error('Tài khoản hoặc mật khẩu không chính xác');
+    }
+
+    const isMatch = await bcrypt.compare(MatKhau, user.MatKhau);
+    if (!isMatch) {
+      throw new Error('Tài khoản hoặc mật khẩu không chính xác');
+    }
+
+    const token = signToken({
+      MaNguoiDung: user.MaNguoiDung,
+      Email: user.Email,
+      HoVaTen: user.HoVaTen,
+      VaiTro: roleName
+    });
+
+    return {
+      token,
+      user: {
+        MaNguoiDung: user.MaNguoiDung,
+        HoVaTen: user.HoVaTen,
+        Email: user.Email,
+        SoDienThoai: user.SoDienThoai,
+        VaiTro: roleName
+      }
+    };
+  }
+
+  async xacThucOTP({ Email, otp }) {
+    // Giả lập xác thực OTP thành công với mã 6 số bất kỳ hoặc '123456'
+    if (!otp || otp.length < 4) {
+      throw new Error('Mã OTP không hợp lệ hoặc đã hết hạn');
+    }
+    return { Email, verified: true };
+  }
+
+  async quenMatKhau({ Email }) {
+    let user = null;
+    if (getIsConnected()) {
+      const rows = await query('SELECT * FROM NguoiDung WHERE Email = ?', [Email]);
+      if (rows && rows.length > 0) user = rows[0];
+    } else {
+      user = mockStore.users.find(u => u.Email.toLowerCase() === Email.toLowerCase());
+    }
+
+    if (!user) {
+      throw new Error('Email không tồn tại trong hệ thống');
+    }
+
+    return {
+      message: 'Mã xác thực OTP đã được gửi đến email ' + Email,
+      otpMock: '123456'
+    };
+  }
+
+  async datLaiMatKhau({ Email, otp, MatKhauMoi }) {
+    if (otp !== '123456' && otp.length < 4) {
+      throw new Error('Mã xác thực OTP không chính xác');
+    }
+    const hashed = await bcrypt.hash(MatKhauMoi, 10);
+    if (getIsConnected()) {
+      await query('UPDATE NguoiDung SET MatKhau = ? WHERE Email = ?', [hashed, Email]);
+    } else {
+      const u = mockStore.users.find(u => u.Email.toLowerCase() === Email.toLowerCase());
+      if (u) u.MatKhau = hashed;
+    }
+    return { success: true };
+  }
+}
+
+module.exports = new AccessService();
+

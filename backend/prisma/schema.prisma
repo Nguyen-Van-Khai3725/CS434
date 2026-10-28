@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Bảng VaiTrò
+model VaiTro {
+  MaVaiTro   Int         @id @default(autoincrement())
+  TenVaiTro  String      @unique @db.VarChar(50)
+  MoTa       String?     @db.VarChar(255)
+  NguoiDung  NguoiDung[]
+
+  @@map("VaiTro")
+}
+
+// 2. Bảng Người Dùng
+model NguoiDung {
+  MaNguoiDung       Int                @id @default(autoincrement())
+  MaVaiTro          Int
+  HoVaTen           String             @db.VarChar(100)
+  Email             String             @unique @db.VarChar(150)
+  MatKhau           String             @db.VarChar(255)
+  SoDienThoai       String?            @db.VarChar(15)
+  AnhDaiDien        String?            @db.VarChar(255)
+  TrangThaiHoatDong Int                @default(1) @db.TinyInt
+  NgayTao           DateTime           @default(now())
+  NgayCapNhat       DateTime           @updatedAt
+  VaiTro            VaiTro             @relation(fields: [MaVaiTro], references: [MaVaiTro], onDelete: Cascade)
+  DiaChiGiaoHang    DiaChiGiaoHang[]
+  NhanVien          NhanVien?
+  GioHang           GioHang?
+  DonDatHang        DonDatHang[]
+  DanhGiaSanPham    DanhGiaSanPham[]
+  GoiYMonAn         GoiYMonAn[]
+
+  @@map("NguoiDung")
+}
+
+// 3. Bảng Địa Chỉ Giao Hàng
+model DiaChiGiaoHang {
+  MaDiaChi        Int          @id @default(autoincrement())
+  MaNguoiDung     Int
+  TenNguoiNhan    String       @db.VarChar(100)
+  SoDienThoaiNhan String       @db.VarChar(15)
+  DiaChiChiTiet   String       @db.VarChar(255)
+  PhuongXa        String?      @db.VarChar(100)
+  QuanHuyen       String?      @db.VarChar(100)
+  TinhThanhPho    String?      @db.VarChar(100)
+  LaDiaChiMacDinh Int          @default(0) @db.TinyInt
+  NguoiDung       NguoiDung    @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Cascade)
+  DonDatHang      DonDatHang[]
+
+  @@map("DiaChiGiaoHang")
+}
+
+// 4. Bảng Nhân Viên
+model NhanVien {
+  MaNhanVien     Int          @id @default(autoincrement())
+  MaNguoiDung    Int          @unique
+  ChucVu         String       @db.VarChar(50)
+  LuongCoBan     Decimal      @default(0.00) @db.Decimal(12, 2)
+  NgayVaoLam     DateTime?    @db.Date
+  NguoiDung      NguoiDung    @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Cascade)
+  ChamCong       ChamCong[]
+  BangLuong      BangLuong[]
+  DonDatHangDuyet DonDatHang[] @relation("NhanVienDuyet")
+
+  @@map("NhanVien")
+}
+
+// 5. Bảng Chấm Công
+model ChamCong {
+  MaChamCong  Int       @id @default(autoincrement())
+  MaNhanVien  Int
+  NgayLamViec DateTime  @db.Date
+  GioVao      DateTime? @db.Time(0)
+  GioRa       DateTime? @db.Time(0)
+  SoCong      Decimal   @default(0.0) @db.Decimal(3, 1)
+  TinhTrang   String?   @db.VarChar(50)
+  GhiChu      String?   @db.Text
+  NhanVien    NhanVien  @relation(fields: [MaNhanVien], references: [MaNhanVien], onDelete: Cascade)
+
+  @@map("ChamCong")
+}
+
+// 6. Bảng Bảng Lương
+model BangLuong {
+  MaBangLuong    Int       @id @default(autoincrement())
+  MaNhanVien     Int
+  Thang          Int
+  Nam            Int
+  TongSoCong     Decimal   @default(0.0) @db.Decimal(5, 1)
+  TongLuong      Decimal   @default(0.00) @db.Decimal(12, 2)
+  TrangThaiChiTra String    @default("ChuaChiTra") @db.VarChar(50)
+  NgayTinhLuong  DateTime  @default(now())
+  NhanVien       NhanVien  @relation(fields: [MaNhanVien], references: [MaNhanVien], onDelete: Cascade)
+
+  @@map("BangLuong")
+}
+
+// 7. Bảng Danh Mục Sản Phẩm
+model DanhMucSanPham {
+  MaDanhMuc        Int        @id @default(autoincrement())
+  TenDanhMuc       String     @db.VarChar(100)
+  MoTa             String?    @db.Text
+  HinhAnh          String?    @db.VarChar(255)
+  TrangThaiHienThi Int        @default(1) @db.TinyInt
+  SanPham          SanPham[]
+
+  @@map("DanhMucSanPham")
+}
+
+// 8. Bảng Sản Phẩm
+model SanPham {
+  MaSanPham        Int                @id @default(autoincrement())
+  MaDanhMuc        Int
+  TenSanPham       String             @db.VarChar(150)
+  MoTa             String?            @db.Text
+  GiaGoc           Decimal            @db.Decimal(10, 2)
+  HinhAnh          String?            @db.VarChar(255)
+  ConHang          Int                @default(1) @db.TinyInt
+  NgayTao          DateTime           @default(now())
+  DanhMuc          DanhMucSanPham     @relation(fields: [MaDanhMuc], references: [MaDanhMuc], onDelete: Restrict)
+  KichThuocSanPham KichThuocSanPham[]
+  NhomTuyChon      NhomTuyChon[]
+  ChiTietGioHang   ChiTietGioHang[]
+  ChiTietDonHang   ChiTietDonHang[]
+  DanhGiaSanPham   DanhGiaSanPham[]
+  GoiYMonAn        GoiYMonAn[]
+
+  @@map("SanPham")
+}
+
+// 9. Bảng Kích Thước Sản Phẩm
+model KichThuocSanPham {
+  MaKichThuoc    Int              @id @default(autoincrement())
+  MaSanPham      Int
+  TenKichThuoc   String           @db.VarChar(50)
+  GiaTangThem    Decimal          @default(0.00) @db.Decimal(10, 2)
+  SanPham        SanPham          @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Cascade)
+  ChiTietGioHang ChiTietGioHang[]
+  ChiTietDonHang ChiTietDonHang[]
+
+  @@map("KichThuocSanPham")
+}
+
+// 10. Bảng Nhóm Tùy Chọn
+model NhomTuyChon {
+  MaNhomTuyChon  Int              @id @default(autoincrement())
+  MaSanPham      Int
+  TenNhom        String           @db.VarChar(100)
+  BatBuocChon    Int              @default(0) @db.TinyInt
+  SoLuongToiDa   Int              @default(1)
+  SanPham        SanPham          @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Cascade)
+  TuyChonChiTiet TuyChonChiTiet[]
+
+  @@map("NhomTuyChon")
+}
+
+// 11. Bảng Tùy Chọn Chi Tiết
+model TuyChonChiTiet {
+  MaTuyChon              Int                      @id @default(autoincrement())
+  MaNhomTuyChon          Int
+  TenTuyChon             String                   @db.VarChar(100)
+  GiaTangThem            Decimal                  @default(0.00) @db.Decimal(10, 2)
+  NhomTuyChon            NhomTuyChon              @relation(fields: [MaNhomTuyChon], references: [MaNhomTuyChon], onDelete: Cascade)
+  ChiTietGioHangTuyChon  ChiTietGioHangTuyChon[]
+  ChiTietDonHangTuyChon  ChiTietDonHangTuyChon[]
+
+  @@map("TuyChonChiTiet")
+}
+
+// 12. Bảng Giỏ Hàng
+model GioHang {
+  MaGioHang      Int              @id @default(autoincrement())
+  MaNguoiDung    Int              @unique
+  NgayTao        DateTime         @default(now())
+  NguoiDung      NguoiDung        @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Cascade)
+  ChiTietGioHang ChiTietGioHang[]
+
+  @@map("GioHang")
+}
+
+// 13. Bảng Chi Tiết Giỏ Hàng
+model ChiTietGioHang {
+  MaChiTietGioHang      Int                     @id @default(autoincrement())
+  MaGioHang             Int
+  MaSanPham             Int
+  MaKichThuoc           Int?
+  SoLuong               Int                     @default(1)
+  GhiChu                String?                 @db.VarChar(255)
+  GioHang               GioHang                 @relation(fields: [MaGioHang], references: [MaGioHang], onDelete: Cascade)
+  SanPham               SanPham                 @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Cascade)
+  KichThuoc             KichThuocSanPham?       @relation(fields: [MaKichThuoc], references: [MaKichThuoc], onDelete: SetNull)
+  ChiTietGioHangTuyChon ChiTietGioHangTuyChon[]
+
+  @@map("ChiTietGioHang")
+}
+
+// 14. Bảng Trung Gian Chi Tiết Giỏ Hàng - Tùy Chọn
+model ChiTietGioHangTuyChon {
+  MaChiTietGioHang Int
+  MaTuyChon        Int
+  ChiTietGioHang   ChiTietGioHang @relation(fields: [MaChiTietGioHang], references: [MaChiTietGioHang], onDelete: Cascade)
+  TuyChonChiTiet   TuyChonChiTiet @relation(fields: [MaTuyChon], references: [MaTuyChon], onDelete: Cascade)
+
+  @@id([MaChiTietGioHang, MaTuyChon])
+  @@map("ChiTietGioHangTuyChon")
+}
+
+// 15. Bảng Đơn Đặt Hàng
+model DonDatHang {
+  MaDonHang       Int              @id @default(autoincrement())
+  MaNguoiDung     Int
+  MaDiaChi        Int
+  MaNhanVienDuyet Int?
+  TrangThaiDonHang String          @default("ChoXuLy") @db.VarChar(50)
+  TongTienMon     Decimal          @db.Decimal(12, 2)
+  PhiGiaoHang     Decimal          @default(0.00) @db.Decimal(10, 2)
+  TongThanhToan   Decimal          @db.Decimal(12, 2)
+  GhiChuDonHang   String?          @db.Text
+  NgayDat         DateTime         @default(now())
+  NgayCapNhat     DateTime         @updatedAt
+  NguoiDung       NguoiDung        @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Restrict)
+  DiaChi          DiaChiGiaoHang   @relation(fields: [MaDiaChi], references: [MaDiaChi], onDelete: Restrict)
+  NhanVienDuyet   NhanVien?        @relation("NhanVienDuyet", fields: [MaNhanVienDuyet], references: [MaNhanVien], onDelete: SetNull)
+  ChiTietDonHang  ChiTietDonHang[]
+  HoaDonThanhToan HoaDonThanhToan?
+  GiaoHang        GiaoHang?
+  DanhGiaSanPham  DanhGiaSanPham[]
+
+  @@map("DonDatHang")
+}
+
+// 16. Bảng Chi Tiết Đơn Hàng
+model ChiTietDonHang {
+  MaChiTietDonHang      Int                     @id @default(autoincrement())
+  MaDonHang             Int
+  MaSanPham             Int
+  MaKichThuoc           Int?
+  DonGia                Decimal                 @db.Decimal(10, 2)
+  SoLuong               Int                     @default(1)
+  ThanhTien             Decimal                 @db.Decimal(12, 2)
+  GhiChu                String?                 @db.VarChar(255)
+  DonDatHang            DonDatHang              @relation(fields: [MaDonHang], references: [MaDonHang], onDelete: Cascade)
+  SanPham               SanPham                 @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Restrict)
+  KichThuoc             KichThuocSanPham?       @relation(fields: [MaKichThuoc], references: [MaKichThuoc], onDelete: SetNull)
+  ChiTietDonHangTuyChon ChiTietDonHangTuyChon[]
+
+  @@map("ChiTietDonHang")
+}
+
+// 17. Bảng Chi Tiết Đơn Hàng Tùy Chọn
+model ChiTietDonHangTuyChon {
+  MaChiTietDonHang  Int
+  MaTuyChon         Int
+  GiaTaiThoiDiemDat Decimal        @default(0.00) @db.Decimal(10, 2)
+  ChiTietDonHang    ChiTietDonHang @relation(fields: [MaChiTietDonHang], references: [MaChiTietDonHang], onDelete: Cascade)
+  TuyChonChiTiet    TuyChonChiTiet @relation(fields: [MaTuyChon], references: [MaTuyChon], onDelete: Restrict)
+
+  @@id([MaChiTietDonHang, MaTuyChon])
+  @@map("ChiTietDonHangTuyChon")
+}
+
+// 18. Bảng Hóa Đơn Thanh Toán
+model HoaDonThanhToan {
+  MaHoaDon            Int        @id @default(autoincrement())
+  MaDonHang           Int        @unique
+  PhuongThucThanhToan String     @db.VarChar(50)
+  TrangThaiThanhToan  String     @default("ChuaThanhToan") @db.VarChar(50)
+  MaGiaoDich          String?    @db.VarChar(100)
+  SoTienThanhToan     Decimal    @db.Decimal(12, 2)
+  ThoiGianThanhToan   DateTime?
+  DonDatHang          DonDatHang @relation(fields: [MaDonHang], references: [MaDonHang], onDelete: Cascade)
+
+  @@map("HoaDonThanhToan")
+}
+
+// 19. Bảng Giao Hàng
+model GiaoHang {
+  MaGiaoHang            Int        @id @default(autoincrement())
+  MaDonHang             Int        @unique
+  MaVanDon              String?    @unique @db.VarChar(100)
+  TenTaiXe              String?    @db.VarChar(100)
+  SoDienThoaiTaiXe      String?    @db.VarChar(15)
+  TrangThaiGiaoHang     String     @default("DangChuanBi") @db.VarChar(50)
+  ThoiGianDuKienGiao    DateTime?
+  ThoiGianGiaoThanhCong DateTime?
+  DonDatHang            DonDatHang @relation(fields: [MaDonHang], references: [MaDonHang], onDelete: Cascade)
+
+  @@map("GiaoHang")
+}
+
+// 20. Bảng Đánh Giá Sản Phẩm
+model DanhGiaSanPham {
+  MaDanhGia   Int        @id @default(autoincrement())
+  MaDonHang   Int
+  MaSanPham   Int
+  MaNguoiDung Int
+  SoSao       Int
+  NoiDung     String?    @db.Text
+  NgayDanhGia DateTime   @default(now())
+  DonDatHang  DonDatHang @relation(fields: [MaDonHang], references: [MaDonHang], onDelete: Cascade)
+  SanPham     SanPham    @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Cascade)
+  NguoiDung   NguoiDung  @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Cascade)
+
+  @@map("DanhGiaSanPham")
+}
+
+// 21. Bảng Gợi Ý Món Ăn
+model GoiYMonAn {
+  MaGoiY      Int       @id @default(autoincrement())
+  MaNguoiDung Int
+  MaSanPham   Int
+  DiemPhuHop  Decimal?  @default(0.00) @db.Decimal(4, 2)
+  LyDoGoiY    String?   @db.VarChar(255)
+  NgayCapNhat DateTime  @default(now()) @updatedAt
+  NguoiDung   NguoiDung @relation(fields: [MaNguoiDung], references: [MaNguoiDung], onDelete: Cascade)
+  SanPham     SanPham   @relation(fields: [MaSanPham], references: [MaSanPham], onDelete: Cascade)
+
+  @@map("GoiYMonAn")
+}
+

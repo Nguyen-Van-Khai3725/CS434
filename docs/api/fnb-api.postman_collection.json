@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "F&B Online Store API Collection",
+    "description": "Bộ sưu tập kiểm thử API cho 11 lớp điều khiển hệ thống Website Đồ Ăn Thức Uống",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Access (DieuKhienTruyCap)",
+      "item": [
+        {
+          "name": "Đăng ký tài khoản",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"HoVaTen\": \"Nguyễn Văn A\",\n  \"Email\": \"nguyenvana@gmail.com\",\n  \"MatKhau\": \"Pass@123\",\n  \"SoDienThoai\": \"0912345678\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/access/register" }
+          }
+        },
+        {
+          "name": "Đăng nhập",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Email\": \"admin@fnb.vn\",\n  \"MatKhau\": \"Admin@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/access/login" }
+          }
+        },
+        {
+          "name": "Xác thực OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Email\": \"nguyenvana@gmail.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/access/verify-otp" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Categories (DieuKhienDanhMuc)",
+      "item": [
+        {
+          "name": "Lấy danh sách danh mục",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/categories" }
+          }
+        },
+        {
+          "name": "Tạo danh mục mới (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"TenDanhMuc\": \"Nước Ép Trái Cây\",\n  \"MoTa\": \"Nước ép nguyên chất tốt cho sức khỏe\",\n  \"HinhAnh\": \"/uploads/nuoc-ep.jpg\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/categories" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Products (DieuKhienSanPham)",
+      "item": [
+        {
+          "name": "Lấy sản phẩm cho khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/products" }
+          }
+        },
+        {
+          "name": "Chi tiết món ăn kèm Size & Topping",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/products/1" }
+          }
+        },
+        {
+          "name": "Gợi ý món ăn yêu thích (Recommendation)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/products/recommendations" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Cart (DieuKhienGioHang)",
+      "item": [
+        {
+          "name": "Lấy chi tiết giỏ hàng",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/cart" }
+          }
+        },
+        {
+          "name": "Thêm món vào giỏ hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaSanPham\": 1,\n  \"MaKichThuoc\": 2,\n  \"SoLuong\": 1,\n  \"DanhSachTuyChon\": [2, 5, 7],\n  \"GhiChu\": \"Ít đá\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/cart/items" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Orders (DieuKhienDonHang)",
+      "item": [
+        {
+          "name": "Tạo đơn hàng mới",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaDiaChi\": 1,\n  \"PhuongThucThanhToan\": \"TienMat\",\n  \"GhiChuDonHang\": \"Gọi trước khi giao\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders" }
+          }
+        },
+        {
+          "name": "Lấy đơn hàng của tôi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/my-orders" }
+          }
+        },
+        {
+          "name": "Cập nhật trạng thái đơn (Nhân viên/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"TrangThaiDonHang\": \"DangGiao\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders/1/status" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Dashboard (DieuKhienBangDieuKhien)",
+      "item": [
+        {
+          "name": "Thống kê tổng quan chung",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/dashboard/overview" }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ]
+}
+
