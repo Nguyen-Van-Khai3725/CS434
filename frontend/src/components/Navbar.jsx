@@ -39,9 +39,9 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-xs transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-17 sm:h-18 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4 lg:gap-8">
         
-        {/* Brand Logo - Compact & Balanced */}
+        {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-3 group shrink-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-orange-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-all">
             <UtensilsCrossed className="w-5 h-5 stroke-[2.2]" />
@@ -61,58 +61,58 @@ export default function Navbar({
           </div>
         </Link>
 
-        {/* Navigation Links - Moderate, Balanced & Sleek */}
+        {/* Navigation Links - Expanded & Beautifully Balanced Across the Middle */}
         {(!currentUser || currentUser.role === 'KhachHang') && (
-          <nav className="hidden md:flex items-center gap-1 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60">
+          <nav className="hidden md:flex items-center justify-between gap-2 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs flex-1 max-w-2xl mx-2 lg:mx-6">
             <Link
               to="/"
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-center whitespace-nowrap ${
                 location.pathname === '/'
-                  ? 'bg-white text-brand-600 shadow-xs border border-orange-200/60 font-black'
+                  ? 'bg-white text-brand-600 shadow-sm border border-orange-200 font-black'
                   : 'text-slate-600 hover:text-brand-600 hover:bg-white/60'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-brand-500" />
-              Thực Đơn Món
+              <BookOpen className="w-4 h-4 text-brand-500 shrink-0" />
+              <span>Thực Đơn Món</span>
             </Link>
             <Link
               to="/recommendations"
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all duration-200 ${
+              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-center whitespace-nowrap ${
                 location.pathname === '/recommendations'
-                  ? 'bg-white text-amber-600 shadow-xs border border-amber-200/60 font-black'
+                  ? 'bg-white text-amber-600 shadow-sm border border-amber-200 font-black'
                   : 'text-slate-600 hover:text-amber-600 hover:bg-white/60'
               }`}
             >
-              <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" />
-              Gợi Ý Món Yêu Thích
+              <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+              <span>Gợi Ý Món Yêu Thích</span>
             </Link>
             <Link
               to="/my-orders"
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all duration-200 ${
+              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-center whitespace-nowrap ${
                 location.pathname === '/my-orders'
-                  ? 'bg-white text-brand-600 shadow-xs border border-orange-200/60 font-black'
+                  ? 'bg-white text-brand-600 shadow-sm border border-orange-200 font-black'
                   : 'text-slate-600 hover:text-brand-600 hover:bg-white/60'
               }`}
             >
-              <Clock className="w-4 h-4 text-brand-500" />
-              Đơn Của Tôi
+              <Clock className="w-4 h-4 text-brand-500 shrink-0" />
+              <span>Đơn Của Tôi</span>
             </Link>
           </nav>
         )}
 
         {/* Admin Navigation Shortcut */}
         {currentUser?.role === 'QuanTriVien' && (
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-3 flex-1 justify-center max-w-2xl">
             <Link
               to="/admin"
-              className="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
+              className="px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
             >
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Không Gian Quản Trị Hệ Thống
+              Không Gian Quản Trị Hệ Thống (Admin Portal)
             </Link>
             <Link
               to="/"
-              className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
+              className="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
             >
               Xem Menu Khách
             </Link>
@@ -121,17 +121,17 @@ export default function Navbar({
 
         {/* Staff Navigation Shortcut */}
         {currentUser?.role === 'NhanVien' && (
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-3 flex-1 justify-center max-w-2xl">
             <Link
               to="/staff"
-              className="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
+              className="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
             >
               <UserCheck className="w-4 h-4 text-indigo-600" />
-              Cổng Quản Lý Đơn & Chấm Công
+              Cổng Quản Lý Đơn & Chấm Công (Staff Portal)
             </Link>
             <Link
               to="/"
-              className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
+              className="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
             >
               Xem Menu Khách
             </Link>
@@ -139,7 +139,7 @@ export default function Navbar({
         )}
 
         {/* Right Section: User & Cart */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           
           {/* Cart Button */}
           {(!currentUser || currentUser.role === 'KhachHang') && (
