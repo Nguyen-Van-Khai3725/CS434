@@ -101,7 +101,7 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
             className="w-full h-full object-cover"
             onError={(e) => {
               e.target.onerror = null;
-              e.target.src = 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500';
+              e.target.src = 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500';
             }}
           />
           <button

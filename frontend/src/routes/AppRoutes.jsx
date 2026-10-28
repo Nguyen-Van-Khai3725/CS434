@@ -69,7 +69,7 @@ export default function AppRoutes() {
       DonGia: 43000,
       SoLuong: 2,
       GhiChu: 'Ít đường 50%',
-      HinhAnh: 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500',
+      HinhAnh: 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500',
       TuyChon: [{ MaTuyChon: 7, TenTuyChon: 'Trân châu hoàng kim', GiaTangThem: 7000 }]
     }
   ]);
