@@ -221,15 +221,38 @@ export default function AppRoutes() {
     showToast('Đã xóa món ăn!', 'info');
   };
 
-  // Recommendations: Personalized items matching user orders & best sellers
-  const recommendationItems = products.slice(0, 4).map((p, idx) => ({
-    ...p,
-    LyDoGoiY: idx === 0
-      ? 'Dựa trên sở thích trà sữa bạn đã đặt gần đây'
-      : idx === 1
-      ? 'Món cùng danh mục thanh mát được yêu thích'
-      : 'Best-seller 5 sao bán chạy nhất trong ngày'
-  }));
+  // Recommendations: Personalized 8 items across all categories matching user orders & best sellers
+  const recommendationItems = React.useMemo(() => {
+    const picked = [
+      products.find(p => p.MaSanPham === 1), // Trà sữa hoàng gia
+      products.find(p => p.MaSanPham === 31), // Cà phê muối xứ Huế
+      products.find(p => p.MaSanPham === 56), // Gà rán sốt cay HQ
+      products.find(p => p.MaSanPham === 81), // Tiramisu Ý
+      products.find(p => p.MaSanPham === 2), // Trà đào cam sả
+      products.find(p => p.MaSanPham === 32), // Bạc xỉu 3 tầng
+      products.find(p => p.MaSanPham === 58), // Tokbokki phô mai
+      products.find(p => p.MaSanPham === 87) // Su kem phô mai
+    ].filter(Boolean);
+
+    return picked.map((p, idx) => ({
+      ...p,
+      LyDoGoiY: idx === 0
+        ? 'Dựa trên thói quen đặt trà sữa của bạn'
+        : idx === 1
+        ? 'Món cà phê đặc sản Huế bán chạy nhất tuần'
+        : idx === 2
+        ? 'Món ăn kèm hoàn hảo cho bữa xế chiều'
+        : idx === 3
+        ? 'Món tráng miệng 5 sao được đánh giá cao nhất'
+        : idx === 4
+        ? 'Trà hoa quả thanh mát giải nhiệt mùa hè'
+        : idx === 5
+        ? 'Thức uống truyền thống ngọt béo dễ ghiền'
+        : idx === 6
+        ? 'Món ăn vặt hot trend giới trẻ săn lùng'
+        : 'Bánh su kem phô mai giòn tan béo ngậy'
+    }));
+  }, [products]);
 
   return (
     <>
@@ -259,6 +282,7 @@ export default function AppRoutes() {
                   categories={categories}
                   products={products}
                   onSelectProduct={setSelectedProduct}
+                  onAddToCart={handleAddToCart}
                 />
               </CustomerLayout>
             ) : (

@@ -357,7 +357,15 @@ export default function AdminDashboard({
                         <tr key={p.MaSanPham} className="hover:bg-slate-50/50">
                           <td className="py-3.5 px-4 font-black text-slate-900">#{p.MaSanPham}</td>
                           <td className="py-3.5 px-4 font-bold text-slate-800 flex items-center gap-3">
-                            <img src={p.HinhAnh} alt={p.TenSanPham} className="w-9 h-9 rounded-xl object-cover shadow-2xs" />
+                            <img
+                              src={p.HinhAnh}
+                              alt={p.TenSanPham}
+                              className="w-10 h-10 rounded-xl object-cover shadow-xs shrink-0"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500';
+                              }}
+                            />
                             {p.TenSanPham}
                           </td>
                           <td className="py-3.5 px-4 font-medium">{cat ? cat.TenDanhMuc : '-'}</td>

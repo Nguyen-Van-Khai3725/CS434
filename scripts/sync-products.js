@@ -90,3 +90,4 @@ ${sqlValues};\n\n`;
 } else {
   console.error('Could not find SQL insert markers in init-db.sql');
 }
+
