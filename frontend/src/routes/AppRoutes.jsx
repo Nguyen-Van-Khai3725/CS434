@@ -189,18 +189,32 @@ export default function AppRoutes() {
 
   const handleClockIn = () => {
     const today = new Date().toISOString().split('T')[0];
-    const newRecord = {
-      MaChamCong: timesheets.length + 1,
-      MaNhanVien: 1,
-      NgayLamViec: today,
-      GioVao: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-      GioRa: 'Đang trực quầy',
-      SoCong: 1.0,
-      TinhTrang: 'DungGio',
-      GhiChu: 'Điểm danh vào ca làm trực tuyến'
-    };
-    setTimesheets(prev => [newRecord, ...prev]);
-    showToast('Điểm danh vào ca hôm nay thành công!');
+    const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const existing = timesheets.find(t => t.NgayLamViec === today);
+
+    if (existing && existing.GioRa === 'Đang trực quầy') {
+      setTimesheets(prev =>
+        prev.map(t =>
+          t.NgayLamViec === today
+            ? { ...t, GioRa: nowTime, GhiChu: 'Hoàn thành ca làm việc trọn vẹn' }
+            : t
+        )
+      );
+      showToast(`Điểm danh kết thúc ca lúc ${nowTime} thành công!`);
+    } else {
+      const newRecord = {
+        MaChamCong: timesheets.length + 1,
+        MaNhanVien: 1,
+        NgayLamViec: today,
+        GioVao: nowTime,
+        GioRa: 'Đang trực quầy',
+        SoCong: 1.0,
+        TinhTrang: 'DungGio',
+        GhiChu: 'Điểm danh vào ca làm việc trực tuyến'
+      };
+      setTimesheets(prev => [newRecord, ...prev]);
+      showToast(`Điểm danh vào ca lúc ${nowTime} thành công!`);
+    }
   };
 
   // Admin handlers

@@ -30,9 +30,9 @@ export default function LoginPage({ onLoginSuccess }) {
       name: 'Huỳnh Tấn Lộc (Admin)',
       icon: ShieldCheck,
       badge: 'Toàn Quyền Quản Trị',
-      color: 'from-emerald-500 to-teal-600',
-      border: 'hover:border-emerald-500 border-emerald-100',
-      tagBg: 'bg-emerald-50 text-emerald-700',
+      color: 'from-brand-600 via-orange-500 to-amber-500',
+      border: 'hover:border-brand-500 border-orange-200',
+      tagBg: 'bg-orange-50 text-brand-700',
       desc: 'Quản lý toàn bộ menu, danh mục, doanh thu và bảng lương nhân sự'
     },
     {
@@ -44,9 +44,9 @@ export default function LoginPage({ onLoginSuccess }) {
       name: 'Trần Tiến Đạt (Pha Chế)',
       icon: UserCheck,
       badge: 'Vận Hành & Chấm Công',
-      color: 'from-indigo-500 to-blue-600',
-      border: 'hover:border-indigo-500 border-indigo-100',
-      tagBg: 'bg-indigo-50 text-indigo-700',
+      color: 'from-amber-500 to-orange-600',
+      border: 'hover:border-amber-500 border-amber-200',
+      tagBg: 'bg-amber-50 text-amber-800',
       desc: 'Tiếp nhận đơn hàng, cập nhật vận đơn và chấm công ca làm việc'
     },
     {
@@ -58,9 +58,9 @@ export default function LoginPage({ onLoginSuccess }) {
       name: 'Nguyễn Văn Khách',
       icon: ShoppingBag,
       badge: 'Đặt Món & Nhận Gợi Ý',
-      color: 'from-brand-500 to-orange-600',
-      border: 'hover:border-brand-500 border-brand-100',
-      tagBg: 'bg-brand-50 text-brand-700',
+      color: 'from-brand-500 to-amber-500',
+      border: 'hover:border-brand-500 border-orange-200',
+      tagBg: 'bg-orange-50 text-brand-700',
       desc: 'Khám phá thực đơn, tùy chọn size/topping, giỏ hàng và thanh toán'
     }
   ];

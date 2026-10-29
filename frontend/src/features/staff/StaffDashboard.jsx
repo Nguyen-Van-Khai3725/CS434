@@ -11,7 +11,10 @@ import {
   AlertCircle,
   Phone,
   MapPin,
-  Flame
+  Flame,
+  XCircle,
+  Coffee,
+  Sparkles
 } from 'lucide-react';
 import { formatVND, formatDate } from '../../utils/currency';
 
@@ -24,6 +27,10 @@ export default function StaffDashboard({
 }) {
   const [orderFilter, setOrderFilter] = useState('ALL');
   const [searchOrder, setSearchOrder] = useState('');
+
+  // Check if staff has clocked in today
+  const todayStr = new Date().toISOString().split('T')[0];
+  const hasClockedInToday = timesheets.some(t => t.NgayLamViec === todayStr);
 
   // Filter orders
   const filteredOrders = orders.filter((o) => {
@@ -42,55 +49,67 @@ export default function StaffDashboard({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       
-      {/* Tab: Orders & Pipeline */}
+      {/* ===================================================================== */}
+      {/* TAB 1: ORDERS & PIPELINE                                             */}
+      {/* ===================================================================== */}
       {activeStaffTab === 'orders' && (
         <div className="space-y-6">
           
           {/* Controls Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
               <button
                 onClick={() => setOrderFilter('ALL')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   orderFilter === 'ALL'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-sm font-black'
+                    : 'text-slate-600 hover:bg-orange-50 hover:text-brand-600'
                 }`}
               >
                 Tất cả ({orders.length})
               </button>
               <button
                 onClick={() => setOrderFilter('PENDING')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   orderFilter === 'PENDING'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-sm font-black'
+                    : 'text-slate-600 hover:bg-orange-50 hover:text-brand-600'
                 }`}
               >
                 Chờ duyệt ({orders.filter(o => o.TrangThaiDonHang === 'ChoXuLy').length})
               </button>
               <button
                 onClick={() => setOrderFilter('PREPARING')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   orderFilter === 'PREPARING'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-sm font-black'
+                    : 'text-slate-600 hover:bg-orange-50 hover:text-brand-600'
                 }`}
               >
                 Đang pha chế ({orders.filter(o => o.TrangThaiDonHang === 'DangCheBien').length})
               </button>
               <button
                 onClick={() => setOrderFilter('DELIVERING')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   orderFilter === 'DELIVERING'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-sm font-black'
+                    : 'text-slate-600 hover:bg-orange-50 hover:text-brand-600'
                 }`}
               >
                 Đang giao ({orders.filter(o => o.TrangThaiDonHang === 'DangGiao').length})
+              </button>
+              <button
+                onClick={() => setOrderFilter('COMPLETED')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  orderFilter === 'COMPLETED'
+                    ? 'bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-sm font-black'
+                    : 'text-slate-600 hover:bg-orange-50 hover:text-brand-600'
+                }`}
+              >
+                Hoàn thành ({orders.filter(o => o.TrangThaiDonHang === 'HoanThanh').length})
               </button>
             </div>
 
@@ -101,7 +120,7 @@ export default function StaffDashboard({
                 value={searchOrder}
                 onChange={(e) => setSearchOrder(e.target.value)}
                 placeholder="Tìm mã đơn, tên khách, SĐT..."
-                className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-60 font-medium"
+                className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-60 font-medium"
               />
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             </div>
@@ -110,10 +129,14 @@ export default function StaffDashboard({
           {/* Orders Cards List */}
           <div className="space-y-4">
             {filteredOrders.length === 0 ? (
-              <div className="bg-white rounded-3xl p-16 text-center text-slate-400 border border-dashed border-slate-200 shadow-xs">
-                <ClipboardCheck className="w-12 h-12 mx-auto mb-3 text-indigo-300" />
+              <div className="bg-white rounded-3xl p-16 text-center text-slate-400 border border-dashed border-slate-200 shadow-xs space-y-3">
+                <div className="w-14 h-14 rounded-full bg-orange-50 text-brand-500 flex items-center justify-center mx-auto">
+                  <ClipboardCheck className="w-7 h-7" />
+                </div>
                 <p className="font-extrabold text-slate-700 text-base">Không có đơn hàng nào cần xử lý</p>
-                <p className="text-xs text-slate-400 mt-1">Các đơn hàng mới sẽ xuất hiện ngay khi khách hàng nhấn đặt món.</p>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                  Các đơn hàng mới sẽ xuất hiện ngay khi khách hàng nhấn đặt món trực tuyến.
+                </p>
               </div>
             ) : (
               filteredOrders.map((order) => {
@@ -121,11 +144,12 @@ export default function StaffDashboard({
                 const isPreparing = order.TrangThaiDonHang === 'DangCheBien';
                 const isDelivering = order.TrangThaiDonHang === 'DangGiao';
                 const isCompleted = order.TrangThaiDonHang === 'HoanThanh';
+                const isCancelled = order.TrangThaiDonHang === 'DaHuy';
 
                 return (
                   <div
                     key={order.MaDonHang}
-                    className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-4"
+                    className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:border-orange-200 hover:shadow-md transition-all space-y-4"
                   >
                     {/* Top Row */}
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -134,16 +158,19 @@ export default function StaffDashboard({
                           <span className="font-black text-slate-900 text-base">
                             Đơn hàng #{order.MaDonHang}
                           </span>
-                          <span className="text-xs text-slate-400">• {formatDate(order.NgayDat)}</span>
+                          <span className="text-xs text-slate-400 font-medium">• {formatDate(order.NgayDat)}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 mt-1">
-                          <span className="font-bold text-slate-900">{order.HoVaTen}</span>
-                          <span>({order.SoDienThoai})</span>
-                          <span>•</span>
-                          <span className="text-slate-500">{order.DiaChiGiao}</span>
+                          <span className="font-black text-slate-900">{order.HoVaTen}</span>
+                          <span className="font-medium text-slate-500">({order.SoDienThoai})</span>
+                          <span className="text-slate-300">•</span>
+                          <span className="text-slate-500 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-brand-500 shrink-0" />
+                            {order.DiaChiGiao}
+                          </span>
                         </div>
                         {order.GhiChuDonHang && (
-                          <p className="text-xs text-amber-600 font-bold italic mt-1 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 inline-block">
+                          <p className="text-xs text-amber-700 font-bold italic mt-1.5 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200/70 inline-block">
                             Ghi chú từ khách: "{order.GhiChuDonHang}"
                           </p>
                         )}
@@ -152,22 +179,27 @@ export default function StaffDashboard({
                       <div className="flex items-center gap-2">
                         <span className={`px-3 py-1 rounded-full text-xs font-black border ${
                           isPending ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          isPreparing ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
-                          isDelivering ? 'bg-orange-50 text-orange-700 border-orange-200' :
+                          isPreparing ? 'bg-orange-50 text-brand-700 border-orange-200' :
+                          isDelivering ? 'bg-blue-50 text-blue-700 border-blue-200' :
                           isCompleted ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                          'bg-slate-50 text-slate-700 border-slate-200'
+                          'bg-rose-50 text-rose-700 border-rose-200'
                         }`}>
-                          {order.TrangThaiDonHang}
+                          {order.TrangThaiDonHang === 'ChoXuLy' ? 'Chờ Tiếp Nhận' :
+                           order.TrangThaiDonHang === 'DangCheBien' ? 'Đang Pha Chế' :
+                           order.TrangThaiDonHang === 'DangGiao' ? 'Đang Giao Hàng' :
+                           order.TrangThaiDonHang === 'HoanThanh' ? 'Hoàn Thành' : 'Đã Hủy'}
                         </span>
                       </div>
                     </div>
 
                     {/* Order Items Breakdown */}
-                    <div className="space-y-2 bg-slate-50/70 p-4 rounded-2xl border border-slate-100 text-xs">
+                    <div className="space-y-2 bg-orange-50/30 p-4 rounded-2xl border border-orange-100/70 text-xs">
                       {(order.ChiTiet || []).map((item, idx) => (
                         <div key={idx} className="flex justify-between items-center">
                           <div>
-                            <span className="font-black text-indigo-600">{item.SoLuong}x</span>{' '}
+                            <span className="font-black text-brand-600 bg-orange-100/80 px-1.5 py-0.5 rounded-md mr-1.5">
+                              {item.SoLuong}x
+                            </span>
                             <span className="font-bold text-slate-800">{item.TenSanPham}</span>
                             {item.TenKichThuoc && (
                               <span className="text-[11px] text-slate-400 ml-1.5 font-medium">({item.TenKichThuoc})</span>
@@ -184,24 +216,37 @@ export default function StaffDashboard({
                     <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                       <div className="text-xs text-slate-500">
                         Tổng thu: <strong className="text-base font-black text-brand-600">{formatVND(order.TongThanhToan)}</strong>{' '}
-                        ({order.PhuongThucThanhToan === 'TienMat' ? 'Thu tiền mặt COD' : 'Đã chuyển khoản online'})
+                        <span className="font-semibold text-slate-600">
+                          ({order.PhuongThucThanhToan === 'TienMat' ? 'Thu tiền mặt COD' : 'Đã chuyển khoản online'})
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-2.5">
                         {isPending && (
-                          <button
-                            onClick={() => onUpdateOrderStatus(order.MaDonHang, 'DangCheBien')}
-                            className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-indigo-600/20 active:scale-95 transition-all"
-                          >
-                            <ChefHat className="w-4 h-4" />
-                            Tiếp Nhận & Bắt Đầu Pha Chế
-                          </button>
+                          <>
+                            <button
+                              onClick={() => onUpdateOrderStatus(order.MaDonHang, 'DaHuy')}
+                              className="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                              title="Hủy đơn hàng nếu hết món"
+                            >
+                              <XCircle className="w-4 h-4" />
+                              Hủy Đơn
+                            </button>
+
+                            <button
+                              onClick={() => onUpdateOrderStatus(order.MaDonHang, 'DangCheBien')}
+                              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-brand-500/20 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <ChefHat className="w-4 h-4" />
+                              Tiếp Nhận & Bắt Đầu Pha Chế
+                            </button>
+                          </>
                         )}
 
                         {isPreparing && (
                           <button
                             onClick={() => onUpdateOrderStatus(order.MaDonHang, 'DangGiao')}
-                            className="px-4 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-orange-600/20 active:scale-95 transition-all"
+                            className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-orange-500/20 active:scale-95 transition-all cursor-pointer"
                           >
                             <Truck className="w-4 h-4" />
                             Chế Biến Xong • Bàn Giao Shipper
@@ -211,7 +256,7 @@ export default function StaffDashboard({
                         {isDelivering && (
                           <button
                             onClick={() => onUpdateOrderStatus(order.MaDonHang, 'HoanThanh')}
-                            className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
+                            className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             Xác Nhận Đã Giao Thành Công
@@ -219,9 +264,16 @@ export default function StaffDashboard({
                         )}
 
                         {isCompleted && (
-                          <span className="text-xs text-emerald-600 font-black flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                          <span className="text-xs text-emerald-700 font-black flex items-center gap-1.5 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200">
                             <CheckCircle2 className="w-4 h-4" />
                             Đơn đã hoàn tất phục vụ
+                          </span>
+                        )}
+
+                        {isCancelled && (
+                          <span className="text-xs text-rose-600 font-bold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+                            <XCircle className="w-4 h-4" />
+                            Đơn hàng đã hủy
                           </span>
                         )}
                       </div>
@@ -235,26 +287,28 @@ export default function StaffDashboard({
         </div>
       )}
 
-      {/* Tab: Delivery Dispatch */}
+      {/* ===================================================================== */}
+      {/* TAB 2: DELIVERY DISPATCH (ĐIỀU PHỐI GIAO HÀNG)                        */}
+      {/* ===================================================================== */}
       {activeStaffTab === 'delivery' && (
         <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-orange-100 text-brand-600 flex items-center justify-center">
-              <Truck className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-orange-50 text-brand-600 border border-orange-200/60 flex items-center justify-center">
+              <Truck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
               <h3 className="font-black text-slate-900 text-base">
-                Quản Lý Vận Chuyển & Tài Xế (Bang GiaoHang)
+                Quản Lý Vận Chuyển & Tài Xế (Bảng GiaoHang)
               </h3>
-              <p className="text-xs text-slate-400">
-                Tích hợp giả lập API Lalamove điều phối tài xế giao hàng
+              <p className="text-xs text-slate-400 font-medium">
+                Tích hợp mô phỏng điều phối tài xế giao hàng Lalamove / GrabFood
               </p>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
+              <thead className="bg-orange-50/60 text-slate-700 font-black uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4 rounded-l-2xl">Mã đơn</th>
                   <th className="py-3 px-4">Mã vận đơn Lalamove</th>
@@ -265,16 +319,22 @@ export default function StaffDashboard({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {orders.map((o) => (
-                  <tr key={o.MaDonHang} className="hover:bg-slate-50/50">
+                  <tr key={o.MaDonHang} className="hover:bg-orange-50/30 transition-colors">
                     <td className="py-3.5 px-4 font-black text-slate-900">#{o.MaDonHang}</td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-brand-600">{o.MaVanDon || 'LALA_SHIP_PENDING'}</td>
+                    <td className="py-3.5 px-4 font-mono font-black text-brand-600">{o.MaVanDon || 'LALA_SHIP_2026'}</td>
                     <td className="py-3.5 px-4 font-bold text-slate-800">{o.TenTaiXe || 'Lê Hữu Phúc (0905876321)'}</td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 font-bold text-[11px]">
+                      <span className={`px-2.5 py-0.8 rounded-full font-black text-[11px] border ${
+                        o.TrangThaiDonHang === 'DangGiao'
+                          ? 'bg-blue-50 text-blue-700 border-blue-200'
+                          : o.TrangThaiDonHang === 'HoanThanh'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-orange-50 text-brand-700 border-orange-200'
+                      }`}>
                         {o.TrangThaiDonHang === 'DangGiao' ? 'Đang giao hàng' : o.TrangThaiDonHang === 'HoanThanh' ? 'Giao thành công' : 'Đang chuẩn bị'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-500 truncate max-w-xs">{o.DiaChiGiao}</td>
+                    <td className="py-3.5 px-4 text-slate-600 truncate max-w-xs">{o.DiaChiGiao}</td>
                   </tr>
                 ))}
               </tbody>
@@ -283,36 +343,38 @@ export default function StaffDashboard({
         </div>
       )}
 
-      {/* Tab: Attendance & Timesheet */}
+      {/* ===================================================================== */}
+      {/* TAB 3: ATTENDANCE & TIMESHEET (CHẤM CÔNG & ĐIỂM DANH)                 */}
+      {/* ===================================================================== */}
       {activeStaffTab === 'attendance' && (
         <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                <CalendarCheck className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-2xl bg-orange-50 text-brand-600 border border-orange-200/60 flex items-center justify-center">
+                <CalendarCheck className="w-5 h-5 stroke-[2.2]" />
               </div>
               <div>
                 <h3 className="font-black text-slate-900 text-base">
-                  Lịch Chấm Công Nhân Viên (Bang ChamCong)
+                  Lịch Chấm Công Nhân Viên (Bảng ChamCong)
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Nhân viên: <strong>Trần Tiến Đạt</strong> - Pha chế & Vận hành quầy
+                <p className="text-xs text-slate-400 font-medium">
+                  Nhân viên: <strong className="text-slate-700 font-black">Trần Tiến Đạt</strong> - Pha chế & Vận hành quầy
                 </p>
               </div>
             </div>
 
             <button
               onClick={onClockIn}
-              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-black flex items-center gap-2 shadow-lg shadow-indigo-600/25 active:scale-95 transition-all"
+              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 text-white text-xs font-black flex items-center gap-2 shadow-md shadow-brand-500/20 active:scale-95 transition-all cursor-pointer"
             >
-              <Clock className="w-4 h-4" />
-              Điểm Danh Vào Ca Hôm Nay
+              <Clock className="w-4 h-4 stroke-[2.5]" />
+              {hasClockedInToday ? 'Điểm Danh Cập Nhật Ca Hôm Nay' : 'Điểm Danh Vào Ca Hôm Nay'}
             </button>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 text-slate-700 font-black uppercase tracking-wider">
+              <thead className="bg-orange-50/60 text-slate-700 font-black uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4 rounded-l-2xl">Mã chấm công</th>
                   <th className="py-3 px-4">Ngày làm việc</th>
@@ -325,14 +387,14 @@ export default function StaffDashboard({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {timesheets.map((t) => (
-                  <tr key={t.MaChamCong} className="hover:bg-slate-50/50">
+                  <tr key={t.MaChamCong} className="hover:bg-orange-50/30 transition-colors">
                     <td className="py-3.5 px-4 font-black text-slate-900">#{t.MaChamCong}</td>
                     <td className="py-3.5 px-4 font-bold text-slate-800">{t.NgayLamViec}</td>
-                    <td className="py-3.5 px-4 font-mono">{t.GioVao}</td>
-                    <td className="py-3.5 px-4 font-mono">{t.GioRa}</td>
-                    <td className="py-3.5 px-4 font-black text-indigo-600">{t.SoCong} công</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{t.GioVao}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{t.GioRa}</td>
+                    <td className="py-3.5 px-4 font-black text-brand-600">{t.SoCong} công</td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 text-[11px]">
+                      <span className="px-2.5 py-0.8 rounded-full bg-emerald-50 text-emerald-700 font-black border border-emerald-200 text-[11px]">
                         {t.TinhTrang}
                       </span>
                     </td>

@@ -23,13 +23,13 @@ export default function Navbar({
   const navigate = useNavigate();
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
-  // Get Role details
+  // Get Role details (Unified Orange & White Brand Theme)
   const getRoleBadge = (role) => {
     switch (role) {
       case 'QuanTriVien':
-        return { label: 'Quản Trị Viên', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        return { label: 'Quản Trị Viên', bg: 'bg-orange-50 text-brand-700 border-orange-200' };
       case 'NhanVien':
-        return { label: 'Nhân Viên', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+        return { label: 'Nhân Viên', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
       default:
         return { label: 'Khách Hàng', bg: 'bg-orange-50 text-brand-700 border-orange-200' };
     }
@@ -105,14 +105,20 @@ export default function Navbar({
           <div className="hidden md:flex items-center gap-3 flex-1 justify-center max-w-2xl">
             <Link
               to="/admin"
-              className="px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
+              className="px-5 py-2.5 rounded-2xl bg-orange-50 text-brand-700 hover:bg-orange-100 border border-orange-200 text-xs sm:text-sm font-black flex items-center gap-2 transition-all shadow-2xs"
             >
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Không Gian Quản Trị Hệ Thống (Admin Portal)
+              <ShieldCheck className="w-4 h-4 text-brand-500" />
+              Không Gian Quản Trị Hệ Thống (Admin)
+            </Link>
+            <Link
+              to="/staff"
+              className="px-4 py-2.5 rounded-2xl text-slate-600 hover:text-brand-600 hover:bg-orange-50/60 text-xs font-bold transition-colors"
+            >
+              Cổng Nhân Viên
             </Link>
             <Link
               to="/"
-              className="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
+              className="px-4 py-2.5 rounded-2xl text-slate-600 hover:text-brand-600 hover:bg-orange-50/60 text-xs font-bold transition-colors"
             >
               Xem Menu Khách
             </Link>
@@ -124,14 +130,14 @@ export default function Navbar({
           <div className="hidden md:flex items-center gap-3 flex-1 justify-center max-w-2xl">
             <Link
               to="/staff"
-              className="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all shadow-2xs"
+              className="px-5 py-2.5 rounded-2xl bg-orange-50 text-brand-700 hover:bg-orange-100 border border-orange-200 text-xs sm:text-sm font-black flex items-center gap-2 transition-all shadow-2xs"
             >
-              <UserCheck className="w-4 h-4 text-indigo-600" />
-              Cổng Quản Lý Đơn & Chấm Công (Staff Portal)
+              <UserCheck className="w-4 h-4 text-brand-500" />
+              Cổng Quản Lý Đơn & Chấm Công (Staff)
             </Link>
             <Link
               to="/"
-              className="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-100 transition-colors"
+              className="px-4 py-2.5 rounded-2xl text-slate-600 hover:text-brand-600 hover:bg-orange-50/60 text-xs font-bold transition-colors"
             >
               Xem Menu Khách
             </Link>
@@ -162,15 +168,9 @@ export default function Navbar({
             <div className="relative">
               <button
                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                className="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition-all"
+                className="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-white hover:bg-orange-50/40 border border-slate-200/90 shadow-2xs transition-all cursor-pointer"
               >
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-xs ${
-                  currentUser.role === 'QuanTriVien'
-                    ? 'bg-gradient-to-tr from-emerald-600 to-teal-400'
-                    : currentUser.role === 'NhanVien'
-                    ? 'bg-gradient-to-tr from-indigo-600 to-blue-400'
-                    : 'bg-gradient-to-tr from-brand-600 to-amber-400'
-                }`}>
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-xs bg-gradient-to-tr from-brand-600 via-orange-500 to-amber-400">
                   {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
                 </div>
 
@@ -195,11 +195,11 @@ export default function Navbar({
                   />
                   <div className="absolute right-0 mt-2 w-64 bg-white rounded-3xl border border-slate-200 shadow-2xl p-2 z-40 animate-scale-up space-y-1">
                     
-                    <div className="p-3 bg-slate-50 rounded-2xl mb-1 border border-slate-100">
-                      <div className="text-xs font-bold text-slate-900">{currentUser.name}</div>
+                    <div className="p-3 bg-gradient-to-r from-orange-50/80 to-amber-50/40 rounded-2xl mb-1 border border-orange-100">
+                      <div className="text-xs font-black text-slate-900">{currentUser.name}</div>
                       <div className="text-[11px] text-slate-500 truncate mt-0.5">{currentUser.email}</div>
-                      <div className="mt-1.5 inline-block text-[10px] font-black px-2 py-0.5 rounded-md border bg-white text-slate-800">
-                        Vai trò: <strong className="text-brand-600">{roleInfo.label}</strong>
+                      <div className="mt-1.5 inline-block text-[10px] font-black px-2 py-0.5 rounded-md border bg-white text-brand-700 border-orange-200 shadow-2xs">
+                        Vai trò: {roleInfo.label}
                       </div>
                     </div>
 
@@ -209,9 +209,9 @@ export default function Navbar({
                           setIsUserDropdownOpen(false);
                           navigate('/admin');
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 rounded-xl transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-brand-700 hover:bg-orange-50 rounded-xl transition-colors text-left cursor-pointer"
                       >
-                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                        <ShieldCheck className="w-4 h-4 text-brand-500" />
                         Bảng điều khiển Admin
                       </button>
                     )}
@@ -222,9 +222,9 @@ export default function Navbar({
                           setIsUserDropdownOpen(false);
                           navigate('/staff');
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 rounded-xl transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-brand-700 hover:bg-orange-50 rounded-xl transition-colors text-left cursor-pointer"
                       >
-                        <UserCheck className="w-4 h-4 text-indigo-600" />
+                        <UserCheck className="w-4 h-4 text-brand-500" />
                         Bàn giao ca & Duyệt đơn
                       </button>
                     )}
