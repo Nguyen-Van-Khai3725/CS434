@@ -33,21 +33,22 @@ export default function AppRoutes() {
     setTimeout(() => setToast({ message: '', type: 'success' }), 3500);
   };
 
-  // Current Logged-in User State (Persisted in localStorage, defaults to null for Login First)
+  // Current Logged-in User State (Always starts as null on app launch to enforce Login page first)
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('fnb_user');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { }
-    }
+    try {
+      localStorage.removeItem('fnb_user');
+      sessionStorage.removeItem('fnb_user');
+    } catch (e) {}
     return null;
   });
 
-  // Save on change
+  // Clear legacy tokens on unauthenticated state
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('fnb_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('fnb_user');
+    if (!currentUser) {
+      try {
+        localStorage.removeItem('fnb_user');
+        sessionStorage.removeItem('fnb_user');
+      } catch (e) {}
     }
   }, [currentUser]);
 
