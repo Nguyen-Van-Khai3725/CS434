@@ -107,13 +107,19 @@ npm run dev
 
 ---
 
-## 🔑 Tài khoản mẫu thử nghiệm hệ thống
+## 🔑 Tài khoản mẫu thử nghiệm hệ thống & Phân quyền (RBAC)
 
-| Vai trò | Email đăng nhập | Mật khẩu | Quyền hạn |
-| :--- | :--- | :--- | :--- |
-| **Quản trị viên (Admin)** | `admin@fnb.vn` | `Admin@123` | Quản lý toàn bộ thực đơn, nhân viên, doanh thu |
-| **Nhân viên (Staff)** | `staff@fnb.vn` | `Staff@123` | Duyệt đơn hàng, giao hàng, xem lịch chấm công |
-| **Khách hàng (Customer)** | `khachhang@fnb.vn` | `Customer@123` | Đặt món, chọn size/topping, gợi ý món, thanh toán |
+> [!IMPORTANT]
+> Chi tiết toàn bộ tài khoản, ma trận phân quyền và hướng dẫn khôi phục mật khẩu xem tại tệp: **[`taikhoan.md`](taikhoan.md)**.
+
+| Vai trò | Email đăng nhập | Mật khẩu | Quyền hạn | Không gian làm việc |
+| :--- | :--- | :--- | :--- | :--- |
+| **Quản trị viên (Admin)** | `admin@fnb.vn` | `Admin@123` | Quản lý toàn bộ 100 món ăn, danh mục, nhân viên, doanh thu, bảng lương | `/admin` |
+| **Nhân viên (Staff)** | `staff@fnb.vn` | `Staff@123` | Duyệt đơn hàng, pha chế, điều phối shipper Lalamove, chấm công | `/staff` |
+| **Khách hàng (Customer)** | `khachhang@fnb.vn` | `Customer@123` | Đặt món 100 món, chọn size/topping, giỏ hàng `/cart`, gợi ý yêu thích | `/` |
+
+- **Mã OTP thử nghiệm (Quên mật khẩu):** `123456`
+- **Đường dẫn khôi phục mật khẩu:** `/forgot-password`
 
 ---
 
