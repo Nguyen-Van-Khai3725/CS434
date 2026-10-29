@@ -12,6 +12,7 @@ const mockStore = {
     {
       MaNguoiDung: 1,
       MaVaiTro: 1,
+      VaiTro: 'QuanTriVien',
       HoVaTen: 'Huỳnh Tấn Lộc (Admin)',
       Email: 'admin@fnb.vn',
       MatKhau: '$2a$10$d0ewJ0Ex5FKtVIowSfjphulu.HhrgqrWYh9y8u2tbnsh9k8BnpzXC', // Admin@123
@@ -21,6 +22,7 @@ const mockStore = {
     {
       MaNguoiDung: 2,
       MaVaiTro: 2,
+      VaiTro: 'NhanVien',
       HoVaTen: 'Trần Tiến Đạt (Staff)',
       Email: 'staff@fnb.vn',
       MatKhau: '$2a$10$mZ7TtrANtF4ay0i/Cmt9t.YTrlvDbJNqGVoE0RfrEAmMwDDMSu0LG', // Staff@123
@@ -30,6 +32,7 @@ const mockStore = {
     {
       MaNguoiDung: 3,
       MaVaiTro: 3,
+      VaiTro: 'KhachHang',
       HoVaTen: 'Nguyễn Văn Khách (User)',
       Email: 'khachhang@fnb.vn',
       MatKhau: '$2a$10$9EOMOhgW99.EAUOeevl/V.p/Fqn/7PwHIe3Oc6u/CZHXPRP4cVO.i', // Customer@123

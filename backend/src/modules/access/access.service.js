@@ -27,6 +27,7 @@ class AccessService {
     const newUser = {
       MaNguoiDung: mockStore.users.length + 1,
       MaVaiTro: 3,
+      VaiTro: 'KhachHang',
       HoVaTen,
       Email,
       MatKhau: hashed,
