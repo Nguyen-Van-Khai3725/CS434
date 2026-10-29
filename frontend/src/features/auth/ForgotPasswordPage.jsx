@@ -31,13 +31,6 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
   const [countdown, setCountdown] = useState(60);
   const [canResend, setCanResend] = useState(false);
 
-  // Suggested test emails for quick 1-click test
-  const quickAccounts = [
-    { label: 'Admin', email: 'admin@fnb.vn' },
-    { label: 'Staff', email: 'staff@fnb.vn' },
-    { label: 'Khách Hàng', email: 'khachhang@fnb.vn' },
-  ];
-
   // OTP Countdown Timer
   useEffect(() => {
     let timer;
@@ -202,33 +195,10 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@fnb.vn, staff@fnb.vn, khachhang@fnb.vn..."
+                  placeholder="Nhập email tài khoản của bạn..."
                   className="w-full pl-9 pr-3.5 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm font-semibold text-slate-800"
                 />
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              </div>
-            </div>
-
-            {/* Quick Account Chips */}
-            <div>
-              <span className="text-[11px] text-slate-400 font-bold block mb-1.5">
-                Hoặc chọn nhanh tài khoản hệ thống:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {quickAccounts.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => setEmail(acc.email)}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                      email === acc.email
-                        ? 'bg-brand-500 text-white border-brand-500 shadow-xs'
-                        : 'bg-slate-50 hover:bg-orange-50 text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    {acc.label}: {acc.email}
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -459,3 +429,4 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
     </div>
   );
 }
+
