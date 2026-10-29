@@ -35,13 +35,18 @@ export default function LoginPage({ onLoginSuccess }) {
     e.preventDefault();
     setError('');
 
-    const cleanEmail = email.trim();
+    let cleanEmail = email.trim();
     const cleanPass = password;
 
     if (!cleanEmail || !cleanPass) {
       setError('Vui lòng nhập đầy đủ Email và Mật khẩu.');
       return;
     }
+
+    // Hỗ trợ alias ngắn gọn: admin, staff, khachhang
+    if (cleanEmail.toLowerCase() === 'admin' || cleanEmail.toLowerCase() === 'quantri') cleanEmail = 'admin@fnb.vn';
+    if (cleanEmail.toLowerCase() === 'staff' || cleanEmail.toLowerCase() === 'nhanvien') cleanEmail = 'staff@fnb.vn';
+    if (cleanEmail.toLowerCase() === 'khachhang' || cleanEmail.toLowerCase() === 'customer') cleanEmail = 'khachhang@fnb.vn';
 
     setIsLoading(true);
 
@@ -222,28 +227,39 @@ export default function LoginPage({ onLoginSuccess }) {
             </div>
 
             <div className="space-y-3 text-xs">
+              <p className="text-[11px] text-brand-600 font-bold bg-orange-50 px-3 py-1.5 rounded-xl border border-orange-200/60">
+                💡 Mẹo: Nhấp trực tiếp vào bất kỳ tài khoản nào bên dưới để tự động điền Email & Mật khẩu vào form!
+              </p>
+
               {systemAccounts.map((acc) => {
                 const isAdm = acc.role === 'QuanTriVien';
                 const isStf = acc.role === 'NhanVien';
                 return (
                   <div
                     key={acc.email}
-                    className="p-3.5 rounded-2xl bg-orange-50/40 border border-orange-100/80 space-y-1.5"
+                    onClick={() => {
+                      setEmail(acc.email);
+                      setPassword(acc.pass);
+                      setShowAccountModal(false);
+                      setError('');
+                    }}
+                    className="p-3.5 rounded-2xl bg-orange-50/40 hover:bg-orange-100/70 border border-orange-200/80 hover:border-brand-500 space-y-1.5 cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99] group"
+                    title="Nhấp để tự động điền tài khoản này"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-black text-slate-900 flex items-center gap-1.5 text-xs">
+                      <span className="font-black text-slate-900 flex items-center gap-1.5 text-xs group-hover:text-brand-600 transition-colors">
                         {isAdm && <ShieldCheck className="w-4 h-4 text-brand-500" />}
                         {isStf && <UserCheck className="w-4 h-4 text-amber-500" />}
                         {!isAdm && !isStf && <ShoppingBag className="w-4 h-4 text-orange-500" />}
                         {acc.name}
                       </span>
-                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-white text-brand-700 border border-orange-200">
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-white text-brand-700 border border-orange-200 shadow-2xs">
                         {isAdm ? 'Quản Trị Viên' : isStf ? 'Nhân Viên' : 'Khách Hàng'}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-slate-600 pt-0.5 font-medium">
-                      <div>Email: <strong className="text-slate-900">{acc.email}</strong></div>
+                      <div>Email: <strong className="text-slate-900 group-hover:text-brand-600">{acc.email}</strong></div>
                       <div>Mật khẩu: <code className="bg-white px-2 py-0.5 rounded border border-orange-200 font-mono text-brand-600 font-bold">{acc.pass}</code></div>
                     </div>
                   </div>
