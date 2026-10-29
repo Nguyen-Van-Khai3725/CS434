@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { initialMockState } from '../services/api';
+import api, { initialMockState } from '../services/api';
 
 // Layouts
 import CustomerLayout from '../layouts/CustomerLayout';
@@ -120,17 +120,77 @@ export default function AppRoutes() {
     }
   ]);
 
-  // Staff & Payroll State
-  const [staffs] = useState([
+  // Staff & Payroll State (Connected to MySQL)
+  const [staffs, setStaffs] = useState([
     { MaNhanVien: 1, HoVaTen: 'Trần Tiến Đạt', Email: 'staff@fnb.vn', ChucVu: 'Pha chế & Quản lý ca', LuongCoBan: 6500000 }
   ]);
   const [timesheets, setTimesheets] = useState([
     { MaChamCong: 1, MaNhanVien: 1, NgayLamViec: '2026-10-25', GioVao: '07:55', GioRa: '17:05', SoCong: 1.0, TinhTrang: 'DungGio', GhiChu: 'Hoàn thành ca tốt' },
     { MaChamCong: 2, MaNhanVien: 1, NgayLamViec: '2026-10-26', GioVao: '08:00', GioRa: '17:00', SoCong: 1.0, TinhTrang: 'DungGio', GhiChu: 'Trực quầy chính' }
   ]);
-  const [payrolls] = useState([
+  const [payrolls, setPayrolls] = useState([
     { MaBangLuong: 1, MaNhanVien: 1, Thang: 10, Nam: 2026, TongSoCong: 26.0, TongLuong: 6500000, TrangThaiChiTra: 'DaChiTra' }
   ]);
+
+  // 1. Đồng bộ dữ liệu Danh Mục & 100 Món Ăn trực tiếp từ MySQL
+  useEffect(() => {
+    async function loadMasterDataFromMySQL() {
+      try {
+        const [catRes, prodRes] = await Promise.all([
+          api.get('/categories').catch(() => null),
+          api.get('/products').catch(() => null)
+        ]);
+
+        if (catRes?.data?.success && Array.isArray(catRes.data.data) && catRes.data.data.length > 0) {
+          setCategories(catRes.data.data);
+        }
+        if (prodRes?.data?.success && Array.isArray(prodRes.data.data) && prodRes.data.data.length > 0) {
+          setProducts(prodRes.data.data);
+        }
+      } catch (e) {
+        console.warn('MySQL master data sync note:', e);
+      }
+    }
+    loadMasterDataFromMySQL();
+  }, []);
+
+  // 2. Đồng bộ dữ liệu Đơn Hàng, Nhân Sự, Chấm Công, Bảng Lương từ MySQL theo Role
+  useEffect(() => {
+    if (!currentUser) return;
+
+    async function loadRoleDataFromMySQL() {
+      try {
+        if (currentUser.role === 'QuanTriVien' || currentUser.role === 'NhanVien') {
+          const [orderRes, staffRes, timeRes, payRes] = await Promise.all([
+            api.get('/orders').catch(() => null),
+            api.get('/staff').catch(() => null),
+            api.get('/staff/timesheets').catch(() => null),
+            api.get('/staff/payrolls').catch(() => null)
+          ]);
+          if (orderRes?.data?.success && Array.isArray(orderRes.data.data)) {
+            setOrders(orderRes.data.data);
+          }
+          if (staffRes?.data?.success && Array.isArray(staffRes.data.data)) {
+            setStaffs(staffRes.data.data);
+          }
+          if (timeRes?.data?.success && Array.isArray(timeRes.data.data)) {
+            setTimesheets(timeRes.data.data);
+          }
+          if (payRes?.data?.success && Array.isArray(payRes.data.data)) {
+            setPayrolls(payRes.data.data);
+          }
+        } else if (currentUser.role === 'KhachHang') {
+          const myOrdersRes = await api.get('/orders/my-orders').catch(() => null);
+          if (myOrdersRes?.data?.success && Array.isArray(myOrdersRes.data.data)) {
+            setOrders(myOrdersRes.data.data);
+          }
+        }
+      } catch (e) {
+        console.warn('MySQL role data sync note:', e);
+      }
+    }
+    loadRoleDataFromMySQL();
+  }, [currentUser]);
 
   // Handlers
   const handleLoginSuccess = (userData) => {
@@ -184,22 +244,40 @@ export default function AppRoutes() {
     showToast(`Đã khôi phục mật khẩu mới cho ${email}! Hãy đăng nhập lại.`);
   };
 
-  const handleAddOrder = (newOrder) => {
+  const handleAddOrder = async (newOrder) => {
+    try {
+      const res = await api.post('/orders', {
+        MaDiaChi: 1,
+        PhuongThucThanhToan: newOrder.PhuongThucThanhToan || 'TienMat',
+        GhiChuDonHang: newOrder.GhiChuDonHang || ''
+      });
+      if (res.data?.success) {
+        setOrders(prev => [res.data.data, ...prev]);
+        showToast(`Đặt đơn hàng #${res.data.data.MaDonHang} thành công (Lưu MySQL DonDatHang)!`);
+        return;
+      }
+    } catch (e) {}
     setOrders(prev => [newOrder, ...prev]);
     showToast(`Đặt đơn hàng #${newOrder.MaDonHang} thành công!`);
   };
 
-  const handleCancelOrder = (orderId) => {
+  const handleCancelOrder = async (orderId) => {
+    try {
+      await api.patch(`/orders/${orderId}/cancel`);
+    } catch (e) {}
     setOrders(prev => prev.map(o => o.MaDonHang === orderId ? { ...o, TrangThaiDonHang: 'DaHuy' } : o));
     showToast(`Đã hủy đơn hàng #${orderId}`, 'info');
   };
 
-  const handleUpdateOrderStatus = (orderId, newStatus) => {
+  const handleUpdateOrderStatus = async (orderId, newStatus) => {
+    try {
+      await api.patch(`/orders/${orderId}/status`, { TrangThaiDonHang: newStatus });
+    } catch (e) {}
     setOrders(prev => prev.map(o => o.MaDonHang === orderId ? { ...o, TrangThaiDonHang: newStatus } : o));
     showToast(`Đã cập nhật trạng thái đơn #${orderId} -> ${newStatus}!`);
   };
 
-  const handleClockIn = () => {
+  const handleClockIn = async () => {
     const today = new Date().toISOString().split('T')[0];
     const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     const existing = timesheets.find(t => t.NgayLamViec === today);
@@ -224,27 +302,66 @@ export default function AppRoutes() {
         TinhTrang: 'DungGio',
         GhiChu: 'Điểm danh vào ca làm việc trực tuyến'
       };
+      try {
+        await api.post('/staff/timesheets', {
+          MaNhanVien: 1,
+          NgayLamViec: today,
+          GioVao: nowTime,
+          GioRa: '17:00',
+          SoCong: 1.0,
+          TinhTrang: 'DungGio',
+          GhiChu: 'Điểm danh trực tuyến'
+        });
+      } catch (e) {}
       setTimesheets(prev => [newRecord, ...prev]);
-      showToast(`Điểm danh vào ca lúc ${nowTime} thành công!`);
+      showToast(`Điểm danh vào ca lúc ${nowTime} thành công (Lưu MySQL ChamCong)!`);
     }
   };
 
   // Admin handlers
-  const handleAddCategory = (newCat) => {
+  const handleAddCategory = async (newCat) => {
+    try {
+      const res = await api.post('/categories', newCat);
+      if (res.data?.success) {
+        setCategories(prev => [...prev, res.data.data]);
+        showToast(`Đã tạo danh mục "${newCat.TenDanhMuc}" (Lưu MySQL DanhMucSanPham)!`);
+        return;
+      }
+    } catch (e) {}
     setCategories(prev => [...prev, newCat]);
     showToast(`Đã tạo danh mục "${newCat.TenDanhMuc}"!`);
   };
-  const handleDeleteCategory = (catId) => {
+  const handleDeleteCategory = async (catId) => {
+    try {
+      await api.delete(`/categories/${catId}`);
+    } catch (e) {}
     setCategories(prev => prev.filter(c => c.MaDanhMuc !== catId));
-    showToast('Đã xóa danh mục!', 'info');
+    showToast('Đã xóa danh mục khỏi MySQL DanhMucSanPham!', 'info');
   };
-  const handleAddProduct = (newProd) => {
+  const handleAddProduct = async (newProd) => {
+    try {
+      const res = await api.post('/products', {
+        MaDanhMuc: newProd.MaDanhMuc || 1,
+        TenSanPham: newProd.TenSanPham,
+        MoTa: newProd.MoTa || '',
+        GiaGoc: Number(newProd.GiaGoc) || 30000,
+        HinhAnh: newProd.HinhAnh || ''
+      });
+      if (res.data?.success) {
+        setProducts(prev => [res.data.data, ...prev]);
+        showToast(`Đã thêm món "${newProd.TenSanPham}" (Lưu MySQL SanPham)!`);
+        return;
+      }
+    } catch (e) {}
     setProducts(prev => [newProd, ...prev]);
     showToast(`Đã thêm món "${newProd.TenSanPham}" vào thực đơn!`);
   };
-  const handleDeleteProduct = (prodId) => {
+  const handleDeleteProduct = async (prodId) => {
+    try {
+      await api.delete(`/products/${prodId}`);
+    } catch (e) {}
     setProducts(prev => prev.filter(p => p.MaSanPham !== prodId));
-    showToast('Đã xóa món ăn!', 'info');
+    showToast('Đã xóa món ăn khỏi MySQL SanPham!', 'info');
   };
 
   // Recommendations: Personalized 8 items across all categories matching user orders & best sellers

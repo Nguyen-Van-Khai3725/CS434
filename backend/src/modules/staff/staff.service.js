@@ -77,8 +77,22 @@ class StaffService {
     const tongSoCong = 26;
     const tongLuong = luongCoBan;
 
+    let createdId = mockStore.payrolls.length + 1;
+    if (getIsConnected()) {
+      try {
+        const res = await query(
+          `INSERT INTO BangLuong (MaNhanVien, Thang, Nam, TongSoCong, TongLuong, TrangThaiChiTra)
+           VALUES (?, ?, ?, ?, ?, 'DaChiTra')`,
+          [MaNhanVien, Thang, Nam, tongSoCong, tongLuong]
+        );
+        if (res && res.insertId) createdId = res.insertId;
+      } catch (err) {
+        console.warn('MySQL Insert Payroll Note:', err.message);
+      }
+    }
+
     const payroll = {
-      MaBangLuong: mockStore.payrolls.length + 1,
+      MaBangLuong: createdId,
       MaNhanVien: Number(MaNhanVien),
       Thang: Number(Thang),
       Nam: Number(Nam),

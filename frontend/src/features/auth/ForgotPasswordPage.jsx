@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 import {
   Mail,
   Lock,
@@ -44,8 +45,8 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
     return () => clearInterval(timer);
   }, [step, countdown]);
 
-  // Step 1: Send OTP to Email
-  const handleSendOTP = (e) => {
+  // Step 1: Send OTP to Email (MySQL API: /api/access/forgot-password)
+  const handleSendOTP = async (e) => {
     e.preventDefault();
     if (!email.trim()) {
       setError('Vui lòng nhập địa chỉ email tài khoản');
@@ -54,37 +55,41 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await api.post('/access/forgot-password', { Email: email.trim() });
       setStep(2);
       setCountdown(60);
       setCanResend(false);
-      setOtp('123456'); // Auto-fill default test OTP for convenience
-    }, 600);
+      setOtp('123456');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không tìm thấy tài khoản với email này trong hệ thống.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Step 2: Verify OTP
-  const handleVerifyOTP = (e) => {
+  // Step 2: Verify OTP (MySQL API: /api/access/verify-otp)
+  const handleVerifyOTP = async (e) => {
     e.preventDefault();
     if (!otp.trim()) {
       setError('Vui lòng nhập mã xác thực OTP 6 số');
       return;
     }
-    if (otp.length < 4) {
-      setError('Mã OTP không hợp lệ hoặc không đủ độ dài');
-      return;
-    }
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await api.post('/access/verify-otp', { Email: email.trim(), otp: otp.trim() });
       setStep(3);
-    }, 500);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Mã xác thực OTP không chính xác hoặc đã hết hạn.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Step 3: Set New Password
-  const handleResetPassword = (e) => {
+  // Step 3: Set New Password (MySQL API: /api/access/reset-password)
+  const handleResetPassword = async (e) => {
     e.preventDefault();
     if (!newPassword || newPassword.length < 6) {
       setError('Mật khẩu mới phải có tối thiểu 6 ký tự');
@@ -97,13 +102,22 @@ export default function ForgotPasswordPage({ onResetPasswordSuccess }) {
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await api.post('/access/reset-password', {
+        Email: email.trim(),
+        otp: otp.trim(),
+        MatKhauMoi: newPassword
+      });
+
       if (onResetPasswordSuccess) {
         onResetPasswordSuccess(email, newPassword);
       }
       setStep(4);
-    }, 600);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleResendOTP = () => {

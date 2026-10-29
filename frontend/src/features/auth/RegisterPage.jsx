@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 import { UtensilsCrossed, Lock, Mail, User, Phone, ArrowRight } from 'lucide-react';
 
 export default function RegisterPage({ onLoginSuccess }) {
@@ -8,15 +9,47 @@ export default function RegisterPage({ onLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    onLoginSuccess({
-      email,
-      role: 'KhachHang',
-      name: fullName
-    });
-    navigate('/');
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await api.post('/access/register', {
+        HoVaTen: fullName.trim(),
+        Email: email.trim(),
+        MatKhau: password,
+        SoDienThoai: phone.trim()
+      });
+
+      if (res.data && res.data.success) {
+        // Tự động đăng nhập lấy token JWT từ MySQL
+        const loginRes = await api.post('/access/login', {
+          Email: email.trim(),
+          MatKhau: password
+        });
+
+        if (loginRes.data && loginRes.data.success) {
+          const { user, token } = loginRes.data.data;
+          if (token) localStorage.setItem('fnb_token', token);
+          onLoginSuccess({
+            email: user.Email,
+            role: user.VaiTro,
+            name: user.HoVaTen,
+            id: user.MaNguoiDung
+          });
+          navigate('/');
+          return;
+        }
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Đăng ký không thành công. Email này có thể đã được sử dụng.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -28,6 +61,12 @@ export default function RegisterPage({ onLoginSuccess }) {
         <h2 className="text-2xl font-black text-gray-900 tracking-tight">Đăng Ký Tài Khoản</h2>
         <p className="text-xs text-gray-400">Tham gia trải nghiệm ẩm thực tiện lợi tại F&B Store</p>
       </div>
+
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 font-bold leading-relaxed">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleRegister} className="space-y-4 text-xs">
         <div>

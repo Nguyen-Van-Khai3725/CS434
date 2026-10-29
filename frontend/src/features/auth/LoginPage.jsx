@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 import {
   UtensilsCrossed,
   Lock,
@@ -23,18 +24,18 @@ export default function LoginPage({ onLoginSuccess }) {
   const [isLoading, setIsLoading] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
 
-  // Valid credentials mapping
+  // Preset accounts reference from taikhoan.md
   const systemAccounts = [
     { email: 'admin@fnb.vn', pass: 'Admin@123', role: 'QuanTriVien', name: 'Huỳnh Tấn Lộc (Admin)' },
     { email: 'staff@fnb.vn', pass: 'Staff@123', role: 'NhanVien', name: 'Trần Tiến Đạt (Pha Chế)' },
     { email: 'khachhang@fnb.vn', pass: 'Customer@123', role: 'KhachHang', name: 'Nguyễn Văn Khách' },
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = email.trim();
     const cleanPass = password;
 
     if (!cleanEmail || !cleanPass) {
@@ -44,40 +45,40 @@ export default function LoginPage({ onLoginSuccess }) {
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      // Xác thực trực tiếp qua CSDL MySQL Backend (/api/access/login)
+      const res = await api.post('/access/login', {
+        Email: cleanEmail,
+        MatKhau: cleanPass
+      });
 
-      // Check against standard system accounts
-      const matched = systemAccounts.find(
-        (acc) => acc.email.toLowerCase() === cleanEmail && acc.pass === cleanPass
-      );
+      if (res.data && res.data.success) {
+        const { user, token } = res.data.data;
+        if (token) {
+          localStorage.setItem('fnb_token', token);
+        }
 
-      if (matched) {
         onLoginSuccess({
-          email: matched.email,
-          role: matched.role,
-          name: matched.name
+          email: user.Email,
+          role: user.VaiTro,
+          name: user.HoVaTen,
+          id: user.MaNguoiDung,
+          phone: user.SoDienThoai
         });
 
-        if (matched.role === 'QuanTriVien') navigate('/admin');
-        else if (matched.role === 'NhanVien') navigate('/staff');
+        if (user.VaiTro === 'QuanTriVien') navigate('/admin');
+        else if (user.VaiTro === 'NhanVien') navigate('/staff');
         else navigate('/');
         return;
+      } else {
+        setError(res.data?.message || 'Tài khoản hoặc mật khẩu không chính xác.');
       }
-
-      // Check registered customer or general login
-      if (cleanPass.length >= 6) {
-        onLoginSuccess({
-          email: cleanEmail,
-          role: 'KhachHang',
-          name: cleanEmail.split('@')[0]
-        });
-        navigate('/');
-        return;
-      }
-
-      setError('Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.');
-    }, 400);
+    } catch (err) {
+      const errMsg = err.response?.data?.message || 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.';
+      setError(errMsg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
