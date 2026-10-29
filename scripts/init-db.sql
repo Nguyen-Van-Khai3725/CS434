@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS `NguoiDung`;
 CREATE TABLE `NguoiDung` (
   `MaNguoiDung` INT AUTO_INCREMENT PRIMARY KEY,
   `MaVaiTro` INT NOT NULL,
+  `VaiTro` VARCHAR(50) NOT NULL DEFAULT 'KhachHang',
   `HoVaTen` VARCHAR(100) NOT NULL,
   `Email` VARCHAR(150) NOT NULL UNIQUE,
   `MatKhau` VARCHAR(255) NOT NULL,
@@ -292,10 +293,10 @@ INSERT INTO `VaiTro` (`MaVaiTro`, `TenVaiTro`, `MoTa`) VALUES
 (3, 'KhachHang', 'Khách hàng đăng ký tài khoản đặt món ăn trực tuyến');
 
 -- 2. Thêm Người Dùng (Mật khẩu hash cho Admin@123, Staff@123, Customer@123)
-INSERT INTO `NguoiDung` (`MaNguoiDung`, `MaVaiTro`, `HoVaTen`, `Email`, `MatKhau`, `SoDienThoai`, `TrangThaiHoatDong`) VALUES
-(1, 1, 'Huỳnh Tấn Lộc (Admin)', 'admin@fnb.vn', '$2a$10$d0ewJ0Ex5FKtVIowSfjphulu.HhrgqrWYh9y8u2tbnsh9k8BnpzXC', '0378052448', 1),
-(2, 2, 'Trần Tiến Đạt (Staff)', 'staff@fnb.vn', '$2a$10$mZ7TtrANtF4ay0i/Cmt9t.YTrlvDbJNqGVoE0RfrEAmMwDDMSu0LG', '0905123456', 1),
-(3, 3, 'Nguyễn Văn Khách (User)', 'khachhang@fnb.vn', '$2a$10$9EOMOhgW99.EAUOeevl/V.p/Fqn/7PwHIe3Oc6u/CZHXPRP4cVO.i', '0912345678', 1);
+INSERT INTO `NguoiDung` (`MaNguoiDung`, `MaVaiTro`, `VaiTro`, `HoVaTen`, `Email`, `MatKhau`, `SoDienThoai`, `TrangThaiHoatDong`) VALUES
+(1, 1, 'QuanTriVien', 'Huỳnh Tấn Lộc (Admin)', 'admin@fnb.vn', '$2a$10$d0ewJ0Ex5FKtVIowSfjphulu.HhrgqrWYh9y8u2tbnsh9k8BnpzXC', '0378052448', 1),
+(2, 2, 'NhanVien', 'Trần Tiến Đạt (Staff)', 'staff@fnb.vn', '$2a$10$mZ7TtrANtF4ay0i/Cmt9t.YTrlvDbJNqGVoE0RfrEAmMwDDMSu0LG', '0905123456', 1),
+(3, 3, 'KhachHang', 'Nguyễn Văn Khách (User)', 'khachhang@fnb.vn', '$2a$10$9EOMOhgW99.EAUOeevl/V.p/Fqn/7PwHIe3Oc6u/CZHXPRP4cVO.i', '0912345678', 1);
 
 -- 3. Thêm Địa chỉ giao hàng mẫu
 INSERT INTO `DiaChiGiaoHang` (`MaDiaChi`, `MaNguoiDung`, `TenNguoiNhan`, `SoDienThoaiNhan`, `DiaChiChiTiet`, `PhuongXa`, `QuanHuyen`, `TinhThanhPho`, `LaDiaChiMacDinh`) VALUES

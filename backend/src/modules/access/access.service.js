@@ -12,8 +12,8 @@ class AccessService {
       }
       const hashed = await bcrypt.hash(MatKhau, 10);
       const res = await query(
-        'INSERT INTO NguoiDung (MaVaiTro, HoVaTen, Email, MatKhau, SoDienThoai) VALUES (?, ?, ?, ?, ?)',
-        [3, HoVaTen, Email, hashed, SoDienThoai || '']
+        'INSERT INTO NguoiDung (MaVaiTro, VaiTro, HoVaTen, Email, MatKhau, SoDienThoai) VALUES (?, ?, ?, ?, ?, ?)',
+        [3, 'KhachHang', HoVaTen, Email, hashed, SoDienThoai || '']
       );
       return { MaNguoiDung: res.insertId, Email, HoVaTen, VaiTro: 'KhachHang' };
     }
@@ -56,7 +56,7 @@ class AccessService {
       );
       if (rows && rows.length > 0) {
         user = rows[0];
-        roleName = user.TenVaiTro;
+        roleName = user.VaiTro || user.TenVaiTro || 'KhachHang';
       }
     } else {
       user = mockStore.users.find(u => u.Email.toLowerCase() === normalizedEmail);
