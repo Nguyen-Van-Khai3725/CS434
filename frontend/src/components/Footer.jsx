@@ -13,7 +13,7 @@ export default function Footer() {
               <div className="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center">
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <span className="text-xl font-extrabold text-gray-900">F&B Delights</span>
+              <span className="text-xl font-extrabold text-gray-900">F&B Store</span>
             </div>
             <p className="text-sm text-gray-500 leading-relaxed">
               Hệ thống kinh doanh đồ ăn - thức uống trực tuyến thông minh tích hợp giải thuật gợi ý món ăn yêu thích cá nhân hóa cho từng khách hàng.

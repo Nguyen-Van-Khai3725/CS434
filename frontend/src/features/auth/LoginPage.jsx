@@ -97,7 +97,7 @@ export default function LoginPage({ onLoginSuccess }) {
               Đăng Nhập Hệ Thống
             </h1>
             <p className="text-xs text-slate-400 font-medium max-w-xs mx-auto">
-              Chào mừng bạn đến với Website kinh doanh đồ ăn - thức uống F&B Delights CS403C
+              Chào mừng bạn đến với Website kinh doanh đồ ăn - thức uống F&B Store CS403C
             </p>
           </div>
 

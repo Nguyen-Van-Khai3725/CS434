@@ -46,7 +46,7 @@ export default function AdminLayout({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xl font-black bg-gradient-to-r from-brand-600 via-orange-600 to-amber-600 bg-clip-text text-transparent tracking-tight">
-                F&B Delights
+                F&B Store
               </span>
               <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded-md bg-orange-50 text-brand-700 border border-orange-200">
                 ADMIN

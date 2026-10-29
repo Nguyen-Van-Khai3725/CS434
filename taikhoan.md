@@ -1,4 +1,4 @@
-# DANH SÁCH TÀI KHOẢN HỆ THỐNG F&B DELIGHTS
+# DANH SÁCH TÀI KHOẢN HỆ THỐNG F&B STORE
 
 Bảng tài khoản mặc định được khởi tạo sẵn để đăng nhập và kiểm thử các phân hệ:
 
