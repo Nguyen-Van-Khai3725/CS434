@@ -222,7 +222,12 @@ export default function LoginPage({ onLoginSuccess }) {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="font-bold text-slate-700">Mật khẩu</label>
-                <span className="text-brand-600 hover:underline cursor-pointer text-[11px]">Quên mật khẩu?</span>
+                <Link
+                  to="/forgot-password"
+                  className="text-brand-600 hover:text-brand-700 hover:underline font-bold text-[11px] transition-colors"
+                >
+                  Quên mật khẩu?
+                </Link>
               </div>
               <div className="relative">
                 <input

@@ -10,12 +10,14 @@ import StaffLayout from '../layouts/StaffLayout';
 // Features
 import MenuPage from '../features/catalog/MenuPage';
 import RecommendationSection from '../features/recommendation/RecommendationSection';
+import CartPage from '../features/cart/CartPage';
 import CheckoutPage from '../features/checkout/CheckoutPage';
 import CustomerOrdersPage from '../features/orders/CustomerOrdersPage';
 import StaffDashboard from '../features/staff/StaffDashboard';
 import AdminDashboard from '../features/admin/AdminDashboard';
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
 
 // Components
 import ProductModal from '../components/ProductModal';
@@ -170,6 +172,15 @@ export default function AppRoutes() {
   const handleRemoveItem = (id) => {
     setCartItems(prev => prev.filter(i => i.MaChiTietGioHang !== id));
     showToast('Đã xóa món khỏi giỏ hàng', 'info');
+  };
+
+  const handleClearCart = () => {
+    setCartItems([]);
+    showToast('Đã dọn sạch toàn bộ giỏ hàng!', 'info');
+  };
+
+  const handleResetPasswordSuccess = (email, newPass) => {
+    showToast(`Đã khôi phục mật khẩu mới cho ${email}! Hãy đăng nhập lại.`);
   };
 
   const handleAddOrder = (newOrder) => {
@@ -330,6 +341,32 @@ export default function AppRoutes() {
         />
 
         <Route
+          path="/cart"
+          element={
+            currentUser ? (
+              <CustomerLayout
+                cartItems={cartItems}
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                isCartOpen={isCartOpen}
+                setIsCartOpen={setIsCartOpen}
+                currentUser={currentUser}
+                onLogout={handleLogout}
+              >
+                <CartPage
+                  cartItems={cartItems}
+                  onUpdateQuantity={handleUpdateQuantity}
+                  onRemoveItem={handleRemoveItem}
+                  onClearCart={handleClearCart}
+                />
+              </CustomerLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route
           path="/checkout"
           element={
             currentUser ? (
@@ -463,6 +500,10 @@ export default function AppRoutes() {
               <RegisterPage onLoginSuccess={handleLoginSuccess} />
             )
           }
+        />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage onResetPasswordSuccess={handleResetPasswordSuccess} />}
         />
 
         {/* Fallback */}

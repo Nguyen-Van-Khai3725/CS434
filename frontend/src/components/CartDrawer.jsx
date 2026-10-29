@@ -166,14 +166,25 @@ export default function CartDrawer({ isOpen, onClose, cartItems, onUpdateQuantit
                 </div>
               </div>
 
-              <Link
-                to="/checkout"
-                onClick={onClose}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brand-600 via-orange-600 to-amber-500 hover:from-brand-500 hover:to-orange-400 text-white font-black text-sm shadow-xl shadow-brand-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-              >
-                Tiến Hành Đặt Món
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/cart"
+                  onClick={onClose}
+                  className="w-full py-3 px-3 rounded-2xl bg-white hover:bg-orange-50 text-brand-700 border border-orange-200/90 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 text-brand-500" />
+                  <span>Trang Giỏ Hàng</span>
+                </Link>
+
+                <Link
+                  to="/checkout"
+                  onClick={onClose}
+                  className="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-brand-600 via-orange-600 to-amber-500 hover:from-brand-500 hover:to-orange-400 text-white font-black text-xs shadow-md shadow-brand-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
+                >
+                  <span>Đặt Món Ngay</span>
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </Link>
+              </div>
             </div>
           )}
 

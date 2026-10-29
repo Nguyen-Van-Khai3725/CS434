@@ -87,8 +87,24 @@ export default function Navbar({
               <span>Gợi Ý Món Yêu Thích</span>
             </Link>
             <Link
+              to="/cart"
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 text-center whitespace-nowrap ${
+                location.pathname === '/cart'
+                  ? 'bg-white text-brand-600 shadow-sm border border-orange-200 font-black'
+                  : 'text-slate-600 hover:text-brand-600 hover:bg-white/60'
+              }`}
+            >
+              <ShoppingBag className="w-4 h-4 text-brand-500 shrink-0" />
+              <span>Giỏ Hàng</span>
+              {cartCount > 0 && (
+                <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-brand-500 text-white shadow-2xs">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <Link
               to="/my-orders"
-              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-center whitespace-nowrap ${
+              className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-center whitespace-nowrap ${
                 location.pathname === '/my-orders'
                   ? 'bg-white text-brand-600 shadow-sm border border-orange-200 font-black'
                   : 'text-slate-600 hover:text-brand-600 hover:bg-white/60'
