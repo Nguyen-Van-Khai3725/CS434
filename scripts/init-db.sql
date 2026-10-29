@@ -293,9 +293,9 @@ INSERT INTO `VaiTro` (`MaVaiTro`, `TenVaiTro`, `MoTa`) VALUES
 
 -- 2. Thêm Người Dùng (Mật khẩu hash cho Admin@123, Staff@123, Customer@123)
 INSERT INTO `NguoiDung` (`MaNguoiDung`, `MaVaiTro`, `HoVaTen`, `Email`, `MatKhau`, `SoDienThoai`, `TrangThaiHoatDong`) VALUES
-(1, 1, 'Huỳnh Tấn Lộc (Admin)', 'admin@fnb.vn', '$2a$10$yL.ypgaViTQdRFA.layviupyG7AUoTMdvXfcELidy/Xu5c2S3IjFm', '0378052448', 1),
-(2, 2, 'Trần Tiến Đạt (Staff)', 'staff@fnb.vn', '$2a$10$yL.ypgaViTQdRFA.layviupyG7AUoTMdvXfcELidy/Xu5c2S3IjFm', '0905123456', 1),
-(3, 3, 'Nguyễn Văn Khách (User)', 'khachhang@fnb.vn', '$2a$10$yL.ypgaViTQdRFA.layviupyG7AUoTMdvXfcELidy/Xu5c2S3IjFm', '0912345678', 1);
+(1, 1, 'Huỳnh Tấn Lộc (Admin)', 'admin@fnb.vn', '$2a$10$d0ewJ0Ex5FKtVIowSfjphulu.HhrgqrWYh9y8u2tbnsh9k8BnpzXC', '0378052448', 1),
+(2, 2, 'Trần Tiến Đạt (Staff)', 'staff@fnb.vn', '$2a$10$mZ7TtrANtF4ay0i/Cmt9t.YTrlvDbJNqGVoE0RfrEAmMwDDMSu0LG', '0905123456', 1),
+(3, 3, 'Nguyễn Văn Khách (User)', 'khachhang@fnb.vn', '$2a$10$9EOMOhgW99.EAUOeevl/V.p/Fqn/7PwHIe3Oc6u/CZHXPRP4cVO.i', '0912345678', 1);
 
 -- 3. Thêm Địa chỉ giao hàng mẫu
 INSERT INTO `DiaChiGiaoHang` (`MaDiaChi`, `MaNguoiDung`, `TenNguoiNhan`, `SoDienThoaiNhan`, `DiaChiChiTiet`, `PhuongXa`, `QuanHuyen`, `TinhThanhPho`, `LaDiaChiMacDinh`) VALUES

@@ -107,9 +107,9 @@ class ProductService {
     if (getIsConnected()) {
       await query(
         'UPDATE SanPham SET MaDanhMuc = ?, TenSanPham = ?, MoTa = ?, GiaGoc = ?, HinhAnh = ?, ConHang = ? WHERE MaSanPham = ?',
-        [MaDanhMuc, TenSanPham, MoTa, GiaGoc, HinhAnh, ConHang ?? 1, MaSanPham]
+        [MaDanhMuc, TenSanPham, MoTa || '', GiaGoc, HinhAnh || '', ConHang ?? 1, MaSanPham]
       );
-      return { MaSanPham: Number(MaSanPham), MaDanhMuc, TenSanPham, MoTa, GiaGoc, HinhAnh, ConHang };
+      return { MaSanPham: Number(MaSanPham), MaDanhMuc, TenSanPham, MoTa: MoTa || '', GiaGoc, HinhAnh: HinhAnh || '', ConHang: ConHang ?? 1 };
     }
 
     const p = mockStore.products.find(item => item.MaSanPham === Number(MaSanPham));

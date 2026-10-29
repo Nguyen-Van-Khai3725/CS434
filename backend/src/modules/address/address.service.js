@@ -58,7 +58,7 @@ class AddressService {
       await query(
         `UPDATE DiaChiGiaoHang SET TenNguoiNhan = ?, SoDienThoaiNhan = ?, DiaChiChiTiet = ?, PhuongXa = ?, QuanHuyen = ?, TinhThanhPho = ?, LaDiaChiMacDinh = ?
          WHERE MaDiaChi = ? AND MaNguoiDung = ?`,
-        [TenNguoiNhan, SoDienThoaiNhan, DiaChiChiTiet, PhuongXa, QuanHuyen, TinhThanhPho, LaDiaChiMacDinh ? 1 : 0, MaDiaChi, MaNguoiDung]
+        [TenNguoiNhan, SoDienThoaiNhan, DiaChiChiTiet, PhuongXa || '', QuanHuyen || '', TinhThanhPho || '', LaDiaChiMacDinh ? 1 : 0, MaDiaChi, MaNguoiDung]
       );
       return { MaDiaChi: Number(MaDiaChi), ...payload };
     }
