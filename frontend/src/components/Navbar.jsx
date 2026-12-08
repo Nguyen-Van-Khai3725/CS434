@@ -12,6 +12,7 @@ import {
   Clock,
   BookOpen
 } from 'lucide-react';
+import AccountModal from './AccountModal';
 
 export default function Navbar({
   cartCount = 0,
@@ -22,6 +23,7 @@ export default function Navbar({
   const location = useLocation();
   const navigate = useNavigate();
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
 
   // Get Role details (Unified Orange & White Brand Theme)
   const getRoleBadge = (role) => {
@@ -38,7 +40,8 @@ export default function Navbar({
   const roleInfo = getRoleBadge(currentUser?.role);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-xs transition-all">
+    <>
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-xs transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4 lg:gap-8">
         
         {/* Brand Logo */}
@@ -219,6 +222,17 @@ export default function Navbar({
                       </div>
                     </div>
 
+                    <button
+                      onClick={() => {
+                        setIsUserDropdownOpen(false);
+                        setIsAccountModalOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-brand-600 rounded-xl transition-colors text-left cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-brand-600" />
+                      Thông tin tài khoản & Địa chỉ
+                    </button>
+
                     {currentUser.role === 'QuanTriVien' && (
                       <button
                         onClick={() => {
@@ -251,7 +265,7 @@ export default function Navbar({
                           setIsUserDropdownOpen(false);
                           navigate('/my-orders');
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-brand-600 rounded-xl transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-brand-600 rounded-xl transition-colors text-left cursor-pointer"
                       >
                         <Clock className="w-4 h-4 text-brand-600" />
                         Lịch sử đơn đặt hàng
@@ -264,7 +278,7 @@ export default function Navbar({
                           setIsUserDropdownOpen(false);
                           onLogout();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         Đăng xuất tài khoản
@@ -289,5 +303,16 @@ export default function Navbar({
 
       </div>
     </header>
-  );
+
+    {/* Account Profile & Address Modal (Directly Connected to MySQL) */}
+    <AccountModal
+      isOpen={isAccountModalOpen}
+      onClose={() => setIsAccountModalOpen(false)}
+      currentUser={currentUser}
+      onUserUpdated={() => {
+        window.location.reload();
+      }}
+    />
+  </>
+);
 }

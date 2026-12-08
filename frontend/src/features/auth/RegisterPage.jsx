@@ -46,7 +46,11 @@ export default function RegisterPage({ onLoginSuccess }) {
         }
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Đăng ký không thành công. Email này có thể đã được sử dụng.');
+      if (!err.response) {
+        setError('Không thể kết nối đến máy chủ Backend. Vui lòng bấm tổ hợp phím Ctrl + F5 để làm mới bộ nhớ đệm trình duyệt!');
+      } else {
+        setError(err.response?.data?.message || 'Đăng ký không thành công. Email này có thể đã được sử dụng.');
+      }
     } finally {
       setLoading(false);
     }

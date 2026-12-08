@@ -1,12 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, Minus, Plus, ShoppingBag, Check, Sparkles } from 'lucide-react';
 import { formatVND } from '../utils/currency';
 
 export default function ProductModal({ product, onClose, onAddToCart }) {
   if (!product) return null;
 
-  const sizes = product.Sizes || [];
-  const optionGroups = product.OptionGroups || [];
+  const sizes = useMemo(() => product.Sizes || product.KichThuoc || [], [product]);
+  const optionGroups = useMemo(() => product.OptionGroups || product.NhomTuyChon || [], [product]);
 
   // State: selected size (defaults to first size or null)
   const [selectedSize, setSelectedSize] = useState(sizes.length > 0 ? sizes[0] : null);
@@ -15,14 +15,42 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
   const [selectedOptions, setSelectedOptions] = useState(() => {
     const initial = {};
     optionGroups.forEach(g => {
-      if (g.BatBuocChon && g.Options && g.Options.length > 0) {
-        initial[g.MaNhomTuyChon] = [g.Options[0]];
+      const opts = g.Options || g.TuyChon || [];
+      if (g.BatBuocChon && opts.length > 0) {
+        initial[g.MaNhomTuyChon] = [opts[0]];
       } else {
         initial[g.MaNhomTuyChon] = [];
       }
     });
     return initial;
   });
+
+  // Tự động đồng bộ size khi dữ liệu API nạp xong
+  useEffect(() => {
+    if (sizes.length > 0 && (!selectedSize || !sizes.some(s => s.MaKichThuoc === selectedSize.MaKichThuoc))) {
+      setSelectedSize(sizes[0]);
+    }
+  }, [sizes]);
+
+  // Tự động đồng bộ các nhóm tùy chọn bắt buộc
+  useEffect(() => {
+    if (optionGroups.length > 0) {
+      setSelectedOptions(prev => {
+        const next = { ...prev };
+        optionGroups.forEach(g => {
+          const opts = g.Options || g.TuyChon || [];
+          if (!next[g.MaNhomTuyChon] || next[g.MaNhomTuyChon].length === 0) {
+            if (g.BatBuocChon && opts.length > 0) {
+              next[g.MaNhomTuyChon] = [opts[0]];
+            } else if (!next[g.MaNhomTuyChon]) {
+              next[g.MaNhomTuyChon] = [];
+            }
+          }
+        });
+        return next;
+      });
+    }
+  }, [optionGroups]);
 
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
@@ -111,9 +139,9 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
             <X className="w-5 h-5" />
           </button>
 
-          <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent text-white">
+          <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent text-white">
             <h2 className="text-xl sm:text-2xl font-black tracking-tight">{product.TenSanPham}</h2>
-            <p className="text-xs text-orange-200 line-clamp-1 mt-0.5">{product.MoTa}</p>
+            <p className="text-xs sm:text-sm text-orange-100/90 mt-1 leading-relaxed max-w-xl font-medium">{product.MoTa}</p>
           </div>
         </div>
 
@@ -175,7 +203,7 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
                 </div>
 
                 <div className="space-y-2">
-                  {(group.Options || []).map((opt) => {
+                  {(group.Options || group.TuyChon || []).map((opt) => {
                     const isChecked = currentSelected.some(o => o.MaTuyChon === opt.MaTuyChon);
                     return (
                       <button

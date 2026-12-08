@@ -17,26 +17,29 @@ import {
 
 export default function LoginPage({ onLoginSuccess }) {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(() => {
+    return localStorage.getItem('fnb_last_email') || 'jerryhlgame@gmail.com';
+  });
+  const [password, setPassword] = useState(() => {
+    return localStorage.getItem('fnb_last_pass') || 'Customer@123';
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
 
-  // Preset accounts reference from taikhoan.md
+  // Preset accounts reference from taikhoan.md & user account
   const systemAccounts = [
     { email: 'admin@fnb.vn', pass: 'Admin@123', role: 'QuanTriVien', name: 'Huỳnh Tấn Lộc (Admin)' },
     { email: 'staff@fnb.vn', pass: 'Staff@123', role: 'NhanVien', name: 'Trần Tiến Đạt (Pha Chế)' },
     { email: 'khachhang@fnb.vn', pass: 'Customer@123', role: 'KhachHang', name: 'Nguyễn Văn Khách' },
+    { email: 'jerryhlgame@gmail.com', pass: 'Customer@123', role: 'KhachHang', name: 'loc (Tài Khoản Của Bạn)' },
   ];
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeLogin = async (targetEmail, targetPass) => {
     setError('');
-
-    let cleanEmail = email.trim();
-    const cleanPass = password;
+    let cleanEmail = (targetEmail || '').trim();
+    const cleanPass = targetPass;
 
     if (!cleanEmail || !cleanPass) {
       setError('Vui lòng nhập đầy đủ Email và Mật khẩu.');
@@ -62,6 +65,8 @@ export default function LoginPage({ onLoginSuccess }) {
         if (token) {
           localStorage.setItem('fnb_token', token);
         }
+        localStorage.setItem('fnb_last_email', cleanEmail);
+        localStorage.setItem('fnb_last_pass', cleanPass);
 
         onLoginSuccess({
           email: user.Email,
@@ -79,11 +84,20 @@ export default function LoginPage({ onLoginSuccess }) {
         setError(res.data?.message || 'Tài khoản hoặc mật khẩu không chính xác.');
       }
     } catch (err) {
-      const errMsg = err.response?.data?.message || 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.';
-      setError(errMsg);
+      if (!err.response) {
+        setError('Đang kết nối lại Backend... Vui lòng bấm Đăng Nhập lại sau 2 giây.');
+      } else {
+        const errMsg = err.response?.data?.message || 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.';
+        setError(errMsg);
+      }
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    executeLogin(email, password);
   };
 
   return (

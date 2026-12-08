@@ -38,6 +38,16 @@ const mockStore = {
       MatKhau: '$2a$10$9EOMOhgW99.EAUOeevl/V.p/Fqn/7PwHIe3Oc6u/CZHXPRP4cVO.i', // Customer@123
       SoDienThoai: '0912345678',
       TrangThaiHoatDong: 1
+    },
+    {
+      MaNguoiDung: 4,
+      MaVaiTro: 3,
+      VaiTro: 'KhachHang',
+      HoVaTen: 'loc',
+      Email: 'jerryhlgame@gmail.com',
+      MatKhau: '$2a$10$mWaKeYOUFGh6UQvnZWaTLOpH1qByTK/g6x.ViOgKea2wewGHkfu0a', // Customer@123
+      SoDienThoai: '012345678',
+      TrangThaiHoatDong: 1
     }
   ],
   addresses: [
@@ -46,6 +56,17 @@ const mockStore = {
       MaNguoiDung: 3,
       TenNguoiNhan: 'Nguyễn Văn Khách',
       SoDienThoaiNhan: '0912345678',
+      DiaChiChiTiet: 'Số 254 Nguyễn Văn Linh',
+      PhuongXa: 'Thạc Gián',
+      QuanHuyen: 'Thanh Khê',
+      TinhThanhPho: 'Đà Nẵng',
+      LaDiaChiMacDinh: 1
+    },
+    {
+      MaDiaChi: 2,
+      MaNguoiDung: 4,
+      TenNguoiNhan: 'loc',
+      SoDienThoaiNhan: '012345678',
       DiaChiChiTiet: 'Số 254 Nguyễn Văn Linh',
       PhuongXa: 'Thạc Gián',
       QuanHuyen: 'Thanh Khê',
@@ -1464,7 +1485,7 @@ const mockStore = {
           "TenSanPham": "Trà Sữa Socola Bạc Hà Mát Lạnh",
           "MoTa": "Socola Bỉ nguyên chất đậm vị đắng ngọt hòa cùng tinh dầu bạc hà the mát bừng tỉnh mọi giác quan.",
           "GiaGoc": 39000,
-          "HinhAnh": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=500",
           "Rating": 4.7,
           "LuotDat": 210,
           "ConHang": 1,
@@ -6577,7 +6598,7 @@ const mockStore = {
           "TenSanPham": "Xúc Xích Lốc Xoáy Phô Mai Nướng",
           "MoTa": "Xúc xích Đức xông khói xoắn ốc phết bơ tỏi và rắc bột phô mai nướng xém cạnh thơm lừng.",
           "GiaGoc": 25000,
-          "HinhAnh": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1627054234553-611388719273?w=500",
           "Rating": 4.7,
           "LuotDat": 340,
           "ConHang": 1,
@@ -6963,7 +6984,7 @@ const mockStore = {
           "TenSanPham": "Bánh Mì Nướng Muối Ớt Chà Bông",
           "MoTa": "Bánh mì ép dẹp nướng giòn rụm phết bơ sốt sa tế cay cay phủ chà bông xúc xích và mỡ hành thơm phức.",
           "GiaGoc": 25000,
-          "HinhAnh": "https://images.unsplash.com/photo-1544025162-d76694265947?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1509722747041-616f39b57569?w=500",
           "Rating": 4.7,
           "LuotDat": 330,
           "ConHang": 1,
@@ -7445,7 +7466,7 @@ const mockStore = {
           "TenSanPham": "Bắp Rang Bơ Phô Mai Khổng Lồ",
           "MoTa": "Hộp bắp rang bơ bung to tròn thơm lừng mùi bơ ngọt ngào áo đều lớp bột phô mai mặn mà cực thích.",
           "GiaGoc": 30000,
-          "HinhAnh": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=500",
           "Rating": 4.6,
           "LuotDat": 250,
           "ConHang": 1,
@@ -7688,7 +7709,7 @@ const mockStore = {
           "TenSanPham": "Donut Socola Hạnh Nhân Giòn",
           "MoTa": "Bánh vòng chiên mềm xốp nhúng ngập lớp sốt socola đen Bỉ đắng nhẹ và rắc hạt hạnh nhân lát nướng giòn.",
           "GiaGoc": 26000,
-          "HinhAnh": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=500",
           "Rating": 4.7,
           "LuotDat": 280,
           "ConHang": 1,
@@ -8003,7 +8024,7 @@ const mockStore = {
           "TenSanPham": "Bánh Mì Chuối Hạnh Nhân Nướng Nóng",
           "MoTa": "Chuối già nướng thơm ngọt tự nhiên trong cốt bánh bơ ẩm mịn phủ đầy hạt hạnh nhân nướng thơm phức.",
           "GiaGoc": 32000,
-          "HinhAnh": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500",
+          "HinhAnh": "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=500",
           "Rating": 4.6,
           "LuotDat": 190,
           "ConHang": 1,

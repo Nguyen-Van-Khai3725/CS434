@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Star, Sparkles, Flame } from 'lucide-react';
 import { formatVND } from '../utils/currency';
 
-export default function ProductCard({ product, onSelect }) {
+export default function ProductCard({ product, onSelect, isPriority = false }) {
   return (
     <div
       onClick={() => onSelect(product)}
@@ -15,7 +15,9 @@ export default function ProductCard({ product, onSelect }) {
             src={product.HinhAnh}
             alt={product.TenSanPham}
             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-            loading="lazy"
+            loading={isPriority ? undefined : 'lazy'}
+            fetchpriority={isPriority ? 'high' : undefined}
+            decoding="async"
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500';
@@ -52,10 +54,16 @@ export default function ProductCard({ product, onSelect }) {
 
         {/* Product Info */}
         <div className="space-y-1">
-          <h3 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1 leading-snug">
+          <h3
+            className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1 leading-snug"
+            title={product.TenSanPham}
+          >
             {product.TenSanPham}
           </h3>
-          <p className="text-[11.5px] text-slate-400 line-clamp-2 leading-relaxed">
+          <p
+            className="text-[11.5px] text-slate-400 line-clamp-2 leading-relaxed min-h-[2.6rem]"
+            title={product.MoTa}
+          >
             {product.MoTa}
           </p>
         </div>

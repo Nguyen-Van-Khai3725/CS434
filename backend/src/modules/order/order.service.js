@@ -1,6 +1,7 @@
 const mockStore = require('../../common/mockData');
 const { query, getIsConnected } = require('../../config/database');
 const { ORDER_STATUS, PAYMENT_STATUS, DELIVERY_STATUS } = require('../../common/constants');
+const cartService = require('../cart/cart.service');
 
 class OrderService {
   async layTatCaDonHang() {
@@ -75,20 +76,55 @@ class OrderService {
   }
 
   async taoDonHang({ MaNguoiDung, MaDiaChi, PhuongThucThanhToan, GhiChuDonHang }) {
-    // 1. Get cart items
-    const userCartItems = mockStore.cartItems.filter(i => i.MaNguoiDung === MaNguoiDung);
+    let userCartItems = [];
+    let tongTienMon = 0;
+
+    if (getIsConnected()) {
+      const cartData = await cartService.layChiTietGioHang(MaNguoiDung);
+      userCartItems = cartData.items || [];
+      tongTienMon = cartData.tongTien || 0;
+    } else {
+      userCartItems = mockStore.cartItems.filter(i => i.MaNguoiDung === MaNguoiDung);
+      tongTienMon = userCartItems.reduce((sum, item) => sum + (item.DonGia * item.SoLuong), 0);
+    }
+
     if (!userCartItems || userCartItems.length === 0) {
       throw new Error('Giỏ hàng đang trống! Vui lòng chọn món trước khi đặt');
     }
 
-    const addr = mockStore.addresses.find(a => a.MaDiaChi === Number(MaDiaChi)) || mockStore.addresses[0];
-    const tongTienMon = userCartItems.reduce((sum, item) => sum + (item.DonGia * item.SoLuong), 0);
+    let addr = null;
+    let selectedAddressId = MaDiaChi;
+
+    if (getIsConnected()) {
+      if (MaDiaChi) {
+        const specificAddr = await query('SELECT * FROM DiaChiGiaoHang WHERE MaDiaChi = ? AND MaNguoiDung = ?', [MaDiaChi, MaNguoiDung]);
+        if (specificAddr && specificAddr.length > 0) {
+          addr = specificAddr[0];
+          selectedAddressId = addr.MaDiaChi;
+        }
+      }
+      if (!addr) {
+        const addrRows = await query('SELECT * FROM DiaChiGiaoHang WHERE MaNguoiDung = ? ORDER BY LaDiaChiMacDinh DESC LIMIT 1', [MaNguoiDung]);
+        if (addrRows && addrRows.length > 0) {
+          addr = addrRows[0];
+          selectedAddressId = addr.MaDiaChi;
+        } else {
+          const anyAddr = await query('SELECT * FROM DiaChiGiaoHang LIMIT 1');
+          addr = anyAddr[0] || null;
+          selectedAddressId = addr ? addr.MaDiaChi : 1;
+        }
+      }
+    } else {
+      addr = mockStore.addresses.find(a => a.MaDiaChi === Number(MaDiaChi)) || mockStore.addresses[0];
+      selectedAddressId = addr ? addr.MaDiaChi : 1;
+    }
+
     const phiGiaoHang = 15000;
     const tongThanhToan = tongTienMon + phiGiaoHang;
     const paymentStatus = PhuongThucThanhToan === 'ChuyenKhoan' ? PAYMENT_STATUS.PAID : PAYMENT_STATUS.UNPAID;
     const maVanDon = 'FNB_SHIP_' + Date.now().toString().slice(-6);
 
-    let createdId = mockStore.orders.length + 1;
+    let createdId = Date.now();
 
     // Ghi trực tiếp vào 4 bảng MySQL: DonDatHang, ChiTietDonHang, HoaDonThanhToan, GiaoHang
     if (getIsConnected()) {
@@ -96,22 +132,31 @@ class OrderService {
         const orderRes = await query(
           `INSERT INTO DonDatHang (MaNguoiDung, MaDiaChi, TrangThaiDonHang, TongTienMon, PhiGiaoHang, TongThanhToan, GhiChuDonHang)
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [MaNguoiDung || 3, MaDiaChi || 1, ORDER_STATUS.PENDING, tongTienMon, phiGiaoHang, tongThanhToan, GhiChuDonHang || '']
+          [MaNguoiDung || 3, selectedAddressId, ORDER_STATUS.PENDING, tongTienMon, phiGiaoHang, tongThanhToan, GhiChuDonHang || '']
         );
         if (orderRes && orderRes.insertId) {
           createdId = orderRes.insertId;
         }
 
         for (const item of userCartItems) {
-          await query(
+          const detailRes = await query(
             `INSERT INTO ChiTietDonHang (MaDonHang, MaSanPham, MaKichThuoc, SoLuong, DonGia, ThanhTien)
              VALUES (?, ?, ?, ?, ?, ?)`,
             [createdId, item.MaSanPham, item.MaKichThuoc || null, item.SoLuong, item.DonGia, item.DonGia * item.SoLuong]
           );
+
+          if (Array.isArray(item.TuyChon) && item.TuyChon.length > 0 && detailRes?.insertId) {
+            for (const t of item.TuyChon) {
+              await query(
+                `INSERT IGNORE INTO ChiTietDonHangTuyChon (MaChiTietDonHang, MaTuyChon) VALUES (?, ?)`,
+                [detailRes.insertId, t.MaTuyChon]
+              );
+            }
+          }
         }
 
         await query(
-          `INSERT INTO HoaDonThanhToan (MaDonHang, PhuongThucThanhToan, SoTien, TrangThaiThanhToan)
+          `INSERT INTO HoaDonThanhToan (MaDonHang, PhuongThucThanhToan, SoTienThanhToan, TrangThaiThanhToan)
            VALUES (?, ?, ?, ?)`,
           [createdId, PhuongThucThanhToan || 'TienMat', tongThanhToan, paymentStatus]
         );
@@ -121,6 +166,9 @@ class OrderService {
            VALUES (?, ?, ?, ?)`,
           [createdId, maVanDon, 'Đang điều phối', DELIVERY_STATUS.PREPARING]
         );
+
+        // Xóa giỏ hàng trong MySQL sau khi đặt thành công
+        await cartService.xoaSachGio(MaNguoiDung);
       } catch (err) {
         console.warn('MySQL Insert Order Note:', err.message);
       }
@@ -184,6 +232,41 @@ class OrderService {
       }
     }
     return order || { MaDonHang, TrangThaiDonHang };
+  }
+
+  async capNhatGiaoHang(MaDonHang, { MaVanDon, TenTaiXe, SoDienThoaiTaiXe, TrangThaiGiaoHang }) {
+    if (getIsConnected()) {
+      try {
+        await query(
+          `UPDATE GiaoHang 
+           SET MaVanDon = COALESCE(?, MaVanDon),
+               TenTaiXe = COALESCE(?, TenTaiXe),
+               SoDienThoaiTaiXe = COALESCE(?, SoDienThoaiTaiXe),
+               TrangThaiGiaoHang = COALESCE(?, TrangThaiGiaoHang)
+           WHERE MaDonHang = ?`,
+          [MaVanDon || null, TenTaiXe || null, SoDienThoaiTaiXe || null, TrangThaiGiaoHang || null, MaDonHang]
+        );
+        if (TrangThaiGiaoHang === 'DaGiao' || TrangThaiGiaoHang === 'ThanhCong') {
+          await query('UPDATE DonDatHang SET TrangThaiDonHang = ? WHERE MaDonHang = ?', [ORDER_STATUS.COMPLETED, MaDonHang]);
+          await query('UPDATE HoaDonThanhToan SET TrangThaiThanhToan = ? WHERE MaDonHang = ?', [PAYMENT_STATUS.PAID, MaDonHang]);
+        }
+      } catch (err) {
+        console.warn('MySQL Update Delivery Note:', err.message);
+      }
+    }
+
+    const order = mockStore.orders.find(o => o.MaDonHang === Number(MaDonHang));
+    if (order) {
+      if (MaVanDon) order.MaVanDon = MaVanDon;
+      if (TenTaiXe) order.TenTaiXe = TenTaiXe;
+      if (SoDienThoaiTaiXe) order.SoDienThoaiTaiXe = SoDienThoaiTaiXe;
+      if (TrangThaiGiaoHang) order.TrangThaiGiaoHang = TrangThaiGiaoHang;
+      if (TrangThaiGiaoHang === 'DaGiao' || TrangThaiGiaoHang === 'ThanhCong') {
+        order.TrangThaiDonHang = ORDER_STATUS.COMPLETED;
+        order.TrangThaiThanhToan = PAYMENT_STATUS.PAID;
+      }
+    }
+    return order || { MaDonHang, MaVanDon, TenTaiXe, SoDienThoaiTaiXe, TrangThaiGiaoHang };
   }
 
   async huyDonHang(MaDonHang, MaNguoiDung) {

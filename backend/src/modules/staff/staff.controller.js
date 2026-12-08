@@ -48,6 +48,24 @@ class StaffController {
       return sendError(res, err.message, null, 400);
     }
   }
+
+  async TraoQuyen(req, res) {
+    try {
+      const data = await staffService.traoQuyen(req.body);
+      return sendSuccess(res, 'Trao quyền người dùng thành công!', data);
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
+
+  async ThietLapLuong(req, res) {
+    try {
+      const data = await staffService.thietLapLuong(req.body);
+      return sendSuccess(res, 'Thiết lập lương nhân viên thành công!', data);
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
 }
 
 module.exports = new StaffController();

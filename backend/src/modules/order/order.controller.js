@@ -69,6 +69,16 @@ class DieuKhienDonHang {
     }
   }
 
+  async CapNhatGiaoHang(req, res) {
+    try {
+      const { id } = req.params;
+      const data = await orderService.capNhatGiaoHang(id, req.body);
+      return sendSuccess(res, 'Cập nhật điều phối giao hàng thành công!', data);
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
+
   async HuyDonHang(req, res) {
     try {
       const { id } = req.params;

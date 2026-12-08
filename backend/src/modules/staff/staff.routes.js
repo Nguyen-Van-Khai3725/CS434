@@ -13,6 +13,8 @@ router.post('/timesheets', authorize(ROLES.ADMIN, ROLES.STAFF), validateBody(['M
 
 // Staff & Payroll management by Admin
 router.get('/', authorize(ROLES.ADMIN), (req, res) => controller.LayDanhSachNhanVien(req, res));
+router.put('/role', authorize(ROLES.ADMIN), validateBody(['MaNhanVien', 'MaVaiTro']), (req, res) => controller.TraoQuyen(req, res));
+router.put('/salary', authorize(ROLES.ADMIN), validateBody(['MaNhanVien', 'LuongCoBan']), (req, res) => controller.ThietLapLuong(req, res));
 router.get('/payrolls', authorize(ROLES.ADMIN, ROLES.STAFF), (req, res) => controller.LayBangLuong(req, res));
 router.post('/payrolls/calculate', authorize(ROLES.ADMIN), validateBody(['MaNhanVien', 'Thang', 'Nam']), (req, res) => controller.TinhBangLuong(req, res));
 

@@ -44,6 +44,16 @@ class DieuKhienGioHang {
       return sendError(res, err.message, null, 400);
     }
   }
+
+  async XoaSachGio(req, res) {
+    try {
+      const MaNguoiDung = req.user.MaNguoiDung;
+      await cartService.xoaSachGio(MaNguoiDung);
+      return sendSuccess(res, 'Đã dọn sạch toàn bộ giỏ hàng trong cơ sở dữ liệu!');
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
 }
 
 module.exports = new DieuKhienGioHang();

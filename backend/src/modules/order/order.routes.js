@@ -17,6 +17,7 @@ router.patch('/:id/cancel', (req, res) => controller.HuyDonHang(req, res));
 router.get('/', authorize(ROLES.ADMIN, ROLES.STAFF), (req, res) => controller.LayTatCaDonHang(req, res));
 router.get('/:id', authorize(ROLES.ADMIN, ROLES.STAFF), (req, res) => controller.LayChiTietDonHang(req, res));
 router.patch('/:id/status', authorize(ROLES.ADMIN, ROLES.STAFF), validateBody(['TrangThaiDonHang']), (req, res) => controller.ThayDoiTrangThai(req, res));
+router.patch('/:id/delivery', authorize(ROLES.ADMIN, ROLES.STAFF), (req, res) => controller.CapNhatGiaoHang(req, res));
 
 module.exports = router;
 

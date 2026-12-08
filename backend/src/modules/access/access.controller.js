@@ -73,6 +73,26 @@ class DieuKhienTruyCap {
       return sendError(res, err.message, null, 400);
     }
   }
+
+  async LayThongTinCaNhan(req, res) {
+    try {
+      const MaNguoiDung = req.user.MaNguoiDung;
+      const data = await accessService.layThongTinCaNhan(MaNguoiDung);
+      return sendSuccess(res, 'Lấy thông tin tài khoản thành công!', data);
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
+
+  async CapNhatThongTinCaNhan(req, res) {
+    try {
+      const MaNguoiDung = req.user.MaNguoiDung;
+      const data = await accessService.capNhatThongTinCaNhan(MaNguoiDung, req.body);
+      return sendSuccess(res, 'Cập nhật thông tin tài khoản thành công!', data);
+    } catch (err) {
+      return sendError(res, err.message, null, 400);
+    }
+  }
 }
 
 module.exports = new DieuKhienTruyCap();

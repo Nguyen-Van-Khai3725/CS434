@@ -2,12 +2,13 @@
  * Format number to Vietnamese Dong (VNĐ)
  */
 export function formatVND(amount) {
-  if (amount === undefined || amount === null || isNaN(amount)) return '0 đ';
+  const num = Number(amount);
+  if (amount === undefined || amount === null || isNaN(num)) return '0 đ';
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
     currency: 'VND',
     maximumFractionDigits: 0
-  }).format(amount);
+  }).format(num);
 }
 
 export function formatDate(dateString) {

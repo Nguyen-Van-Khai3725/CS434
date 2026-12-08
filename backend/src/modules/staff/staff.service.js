@@ -103,6 +103,36 @@ class StaffService {
     mockStore.payrolls.push(payroll);
     return payroll;
   }
+
+  async traoQuyen({ MaNhanVien, MaVaiTro }) {
+    if (getIsConnected()) {
+      await query(
+        `UPDATE NguoiDung u 
+         JOIN NhanVien nv ON u.MaNguoiDung = nv.MaNguoiDung 
+         SET u.MaVaiTro = ? 
+         WHERE nv.MaNhanVien = ?`,
+        [MaVaiTro, MaNhanVien]
+      );
+    }
+    const staff = mockStore.staffs.find(s => s.MaNhanVien === Number(MaNhanVien));
+    if (staff) staff.MaVaiTro = Number(MaVaiTro);
+    return { MaNhanVien: Number(MaNhanVien), MaVaiTro: Number(MaVaiTro) };
+  }
+
+  async thietLapLuong({ MaNhanVien, LuongCoBan, ChucVu }) {
+    if (getIsConnected()) {
+      await query(
+        'UPDATE NhanVien SET LuongCoBan = ?, ChucVu = COALESCE(?, ChucVu) WHERE MaNhanVien = ?',
+        [LuongCoBan, ChucVu || null, MaNhanVien]
+      );
+    }
+    const staff = mockStore.staffs.find(s => s.MaNhanVien === Number(MaNhanVien));
+    if (staff) {
+      staff.LuongCoBan = Number(LuongCoBan);
+      if (ChucVu) staff.ChucVu = ChucVu;
+    }
+    return { MaNhanVien: Number(MaNhanVien), LuongCoBan: Number(LuongCoBan), ChucVu };
+  }
 }
 
 module.exports = new StaffService();

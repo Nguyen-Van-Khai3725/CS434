@@ -13,7 +13,7 @@ export default function CustomerLayout({
   currentUser,
   onLogout
 }) {
-  const cartCount = cartItems.reduce((acc, item) => acc + item.SoLuong, 0);
+  const cartCount = (cartItems || []).reduce((acc, item) => acc + (item.SoLuong || 1), 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/60 selection:bg-brand-500 selection:text-white">

@@ -11,6 +11,8 @@ router.post('/forgot-password', validateBody(['Email']), (req, res) => controlle
 router.post('/reset-password', validateBody(['Email', 'otp', 'MatKhauMoi']), (req, res) => controller.DatLaiMatKhau(req, res));
 router.post('/refresh-token', authenticate, (req, res) => controller.LamMoiMaXacThuc(req, res));
 router.post('/logout', authenticate, (req, res) => controller.DangXuat(req, res));
+router.get('/profile', authenticate, (req, res) => controller.LayThongTinCaNhan(req, res));
+router.put('/profile', authenticate, (req, res) => controller.CapNhatThongTinCaNhan(req, res));
 
 module.exports = router;
 

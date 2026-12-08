@@ -137,6 +137,29 @@ class ProductService {
    * 2. Khách chưa có lịch sử -> Đề xuất món bán chạy và rating cao nhất
    */
   async goiYMonYeuThich(MaNguoiDung) {
+    if (getIsConnected()) {
+      let rows = await query(`
+        SELECT g.MaGoiY, g.DiemPhuHop, g.LyDoGoiY, s.*, d.TenDanhMuc
+        FROM GoiYMonAn g
+        JOIN SanPham s ON g.MaSanPham = s.MaSanPham
+        JOIN DanhMucSanPham d ON s.MaDanhMuc = d.MaDanhMuc
+        WHERE g.MaNguoiDung = ?
+        ORDER BY g.DiemPhuHop DESC
+      `, [MaNguoiDung || 3]);
+
+      if (!rows || rows.length === 0) {
+        rows = await query(`
+          SELECT 4.85 as DiemPhuHop, 'Món bán chạy được đông đảo thực khách yêu thích nhất' as LyDoGoiY,
+                 s.*, d.TenDanhMuc
+          FROM SanPham s
+          JOIN DanhMucSanPham d ON s.MaDanhMuc = d.MaDanhMuc
+          WHERE s.ConHang = 1
+          LIMIT 4
+        `);
+      }
+      return rows;
+    }
+
     let orderedCategoryIds = [];
 
     // Tìm lịch sử đặt món của người dùng

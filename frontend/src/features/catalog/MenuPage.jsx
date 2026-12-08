@@ -48,6 +48,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('popular'); // 'popular', 'price-asc', 'price-desc', 'rating'
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24); // Tối ưu hiệu năng: nạp trước 24 món mượt mà
   const sortRef = useRef(null);
 
   // Criteria options for the custom combobox
@@ -70,7 +71,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
   }, []);
 
   // Curated Best-Seller Combos with verified genuine food/beverage photography
-  const bestSellerCombos = [
+  const allCombos = useMemo(() => [
     {
       id: 'combo-1',
       title: 'Combo Sáng Đậm Đà',
@@ -81,6 +82,8 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       rating: 4.9,
       orders: 480,
       badge: 'Best Seller Sáng',
+      categories: [2, 4], // Cà phê, Bánh
+      mainProductId: 31, // Cà Phê Muối Xứ Huế (Hợp lệ trong CSDL MySQL)
       image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500',
       sideImage: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500',
       sideItemLabel: 'Su Kem Phô Mai',
@@ -96,6 +99,8 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       rating: 5.0,
       orders: 620,
       badge: 'Top 1 Yêu Thích',
+      categories: [1, 4], // Trà sữa, Bánh
+      mainProductId: 1, // Trà Sữa Trân Châu Hoàng Gia
       image: 'https://images.unsplash.com/photo-1756132540944-ad87ca91f358?w=500',
       sideImage: 'https://images.unsplash.com/photo-1778008402773-f27c96136020?w=500',
       sideItemLabel: 'Bánh Tiramisu Ý',
@@ -111,6 +116,8 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       rating: 4.9,
       orders: 510,
       badge: 'Siêu Hot Trend',
+      categories: [3, 1], // Thức ăn nhanh, Trà trái cây
+      mainProductId: 56, // Gà Rán Giòn Sốt Cay
       image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500',
       sideImage: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500',
       sideItemLabel: 'Trà Đào Cam Sả',
@@ -126,24 +133,141 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
       rating: 4.8,
       orders: 390,
       badge: 'Cặp Đôi Hoàn Hảo',
+      categories: [1, 3], // Trà sữa, Thức ăn nhanh
+      mainProductId: 4, // Trà Sữa Oolong Nướng
       image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500',
       sideImage: 'https://images.unsplash.com/photo-1743310835057-560495386d45?w=500',
       sideItemLabel: 'Trà Sữa Oolong',
       items: ['1x Tokbokki Phô Mai Kéo Sợi', '1x Trà Sữa Oolong Nướng']
+    },
+    {
+      id: 'combo-5',
+      title: 'Cà Phê Sáng & Croissant Bơ Pháp',
+      subtitle: 'Bạc Xỉu Sữa Tươi 3 Tầng + Bánh Croissant Bơ Pháp Nướng',
+      originalPrice: 66000,
+      comboPrice: 52000,
+      discount: '-21%',
+      rating: 4.9,
+      orders: 450,
+      badge: 'Bữa Sáng Kiểu Pháp',
+      categories: [2, 4], // Cà phê, Bánh
+      mainProductId: 32, // Bạc Xỉu Sữa Tươi 3 Tầng
+      image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500',
+      sideImage: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=500',
+      sideItemLabel: 'Croissant Bơ Pháp',
+      items: ['1x Bạc Xỉu Sữa Tươi 3 Tầng', '1x Croissant Bơ Pháp Nướng']
+    },
+    {
+      id: 'combo-6',
+      title: 'Trà Trái Cây & Bánh Mì Muối Ớt',
+      subtitle: 'Trà Trái Cây Tứ Quý Nhiệt Đới + Bánh Mì Nướng Muối Ớt',
+      originalPrice: 69000,
+      comboPrice: 54000,
+      discount: '-22%',
+      rating: 4.8,
+      orders: 370,
+      badge: 'Ăn Vặt Xế Chiều',
+      categories: [1, 3], // Trà, Thức ăn nhanh
+      mainProductId: 30, // Trà Trái Cây Tứ Quý
+      image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500',
+      sideImage: 'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=500',
+      sideItemLabel: 'Bánh Mì Muối Ớt',
+      items: ['1x Trà Trái Cây Tứ Quý', '1x Bánh Mì Nướng Muối Ớt Chà Bông']
     }
-  ];
+  ], []);
+
+  // Tiêu đề, mô tả và biểu tượng động cho mục Combo dựa trên lựa chọn sắp xếp & danh mục
+  const comboHeaderInfo = useMemo(() => {
+    let categoryPrefix = '';
+    if (activeCategory === 1) categoryPrefix = 'Trà Sữa & Trái Cây ';
+    else if (activeCategory === 2) categoryPrefix = 'Cà Phê ';
+    else if (activeCategory === 3) categoryPrefix = 'Thức Ăn Nhanh ';
+    else if (activeCategory === 4) categoryPrefix = 'Bánh & Tráng Miệng ';
+
+    switch (sortBy) {
+      case 'rating':
+        return {
+          title: `Combo ${categoryPrefix}Đánh Giá Cao Nhất (5 Sao)`.trim(),
+          subtitle: `Tuyển tập các combo ${categoryPrefix ? categoryPrefix.toLowerCase() : ''}được thực khách đánh giá xuất sắc 5 sao`.trim(),
+          badge: 'Đánh Giá 5.0 ★',
+          icon: Star,
+          iconBg: 'from-amber-500 via-orange-500 to-yellow-400',
+          badgeBg: 'from-amber-500 to-yellow-500'
+        };
+      case 'price-asc':
+        return {
+          title: `Combo ${categoryPrefix}Giá Tiết Kiệm Nhất`.trim(),
+          subtitle: `Thưởng thức trọn gói combo ${categoryPrefix ? categoryPrefix.toLowerCase() : ''}với mức giá ưu đãi vừa túi tiền nhất`.trim(),
+          badge: 'Tiết Kiệm Nhất',
+          icon: TrendingDown,
+          iconBg: 'from-emerald-500 via-teal-500 to-green-500',
+          badgeBg: 'from-emerald-500 to-teal-500'
+        };
+      case 'price-desc':
+        return {
+          title: `Combo ${categoryPrefix}Thịnh Soạn & Cao Cấp Nhất`.trim(),
+          subtitle: `Trải nghiệm đỉnh cao với các phần combo ${categoryPrefix ? categoryPrefix.toLowerCase() : ''}thịnh soạn, đầy đặn món ngon hảo hạng`.trim(),
+          badge: 'Cao Cấp & Thịnh Soạn',
+          icon: TrendingUp,
+          iconBg: 'from-purple-600 via-indigo-500 to-brand-500',
+          badgeBg: 'from-purple-600 to-indigo-600'
+        };
+      case 'popular':
+      default:
+        return {
+          title: `Combo ${categoryPrefix}Bán Chạy Nhất Trong Ngày`.trim(),
+          subtitle: `Gợi ý kết hợp đồ uống & món ăn kèm ${categoryPrefix ? categoryPrefix.toLowerCase() : ''}được yêu thích nhất hôm nay`.trim(),
+          badge: 'Tiết kiệm đến 22%',
+          icon: Flame,
+          iconBg: 'from-rose-500 via-orange-500 to-amber-500',
+          badgeBg: 'from-rose-500 to-amber-500'
+        };
+    }
+  }, [sortBy, activeCategory]);
+
+  // Danh sách Combo được lọc và sắp xếp động đồng bộ theo lựa chọn của người dùng
+  const processedCombos = useMemo(() => {
+    let list = [...allCombos];
+
+    // Lọc theo danh mục
+    if (activeCategory !== 0) {
+      const filtered = list.filter(c => c.categories.includes(activeCategory));
+      if (filtered.length > 0) {
+        list = filtered;
+      }
+    }
+
+    // Sắp xếp động theo mục combobox
+    switch (sortBy) {
+      case 'price-asc':
+        list.sort((a, b) => a.comboPrice - b.comboPrice);
+        break;
+      case 'price-desc':
+        list.sort((a, b) => b.comboPrice - a.comboPrice);
+        break;
+      case 'rating':
+        list.sort((a, b) => b.rating - a.rating || b.orders - a.orders);
+        break;
+      case 'popular':
+      default:
+        list.sort((a, b) => b.orders - a.orders);
+        break;
+    }
+
+    return list.slice(0, 4);
+  }, [allCombos, activeCategory, sortBy]);
 
   const handleAddComboToCart = (combo) => {
     if (onAddToCart) {
       onAddToCart({
-        MaSanPham: 9990 + Number(combo.id.replace('combo-', '')),
+        MaSanPham: combo.mainProductId,
         TenSanPham: combo.title,
         TenKichThuoc: 'Combo Trọn Gói Tiết Kiệm',
         DonGia: combo.comboPrice,
         SoLuong: 1,
         HinhAnh: combo.image,
         GhiChu: combo.subtitle,
-        TuyChon: [{ MaTuyChon: 99, TenTuyChon: 'Ưu đãi tiết kiệm ' + combo.discount, GiaTangThem: 0 }]
+        TuyChon: []
       });
     }
   };
@@ -219,6 +343,15 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
 
     return result;
   }, [products, activeCategory, searchTerm, sortBy]);
+
+  // Tự động reset số lượng hiển thị khi đổi bộ lọc hoặc tìm kiếm
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [activeCategory, searchTerm, sortBy]);
+
+  const visibleProducts = useMemo(() => {
+    return processedProducts.slice(0, visibleCount);
+  }, [processedProducts, visibleCount]);
 
   const scrollToMenu = () => {
     const el = document.getElementById('thuc-don-section');
@@ -449,26 +582,26 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
           </div>
         )}
 
-        {/* ROW 3: COMBO BÁN CHẠY NHẤT TRONG NGÀY (THIẾT KẾ HIỆN ĐẠI, BỎ KHUNG VIỀN CỨNG) */}
-        {!searchTerm && activeCategory === 0 && (
-          <section className="space-y-4 pt-1">
-            {/* Header: Tiêu đề không còn đường kẻ gò bó */}
+        {/* ROW 3: COMBO DYNAMIC SECTION - SẮP XẾP & ĐỔI TÊN ĐỒNG BỘ THEO MỤC CHỌN */}
+        {!searchTerm && processedCombos.length > 0 && (
+          <section className="space-y-4 pt-1 animate-fade-in">
+            {/* Header: Tiêu đề và biểu tượng động theo mục đang chọn */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-500 via-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
-                  <Flame className="w-5 h-5 fill-white" />
+                <div className={`w-9 h-9 rounded-2xl bg-gradient-to-tr ${comboHeaderInfo.iconBg} text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0 transition-all duration-300`}>
+                  <comboHeaderInfo.icon className="w-5 h-5 fill-white" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                      Combo Bán Chạy Nhất Trong Ngày
+                    <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight transition-all">
+                      {comboHeaderInfo.title}
                     </h2>
-                    <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-xs">
-                      Tiết kiệm đến 22%
+                    <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-gradient-to-r ${comboHeaderInfo.badgeBg} text-white shadow-xs`}>
+                      {comboHeaderInfo.badge}
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 font-medium mt-0.5">
-                    Gợi ý kết hợp đồ uống & món ăn kèm được yêu thích nhất hôm nay
+                    {comboHeaderInfo.subtitle}
                   </p>
                 </div>
               </div>
@@ -479,15 +612,15 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
               </div>
             </div>
 
-            {/* 4 Premium Combo Cards (Bo góc 3xl đồng bộ ProductCard, không bị gò bó khung chữ nhật) */}
+            {/* Premium Combo Cards - Tự động đổi vị trí và danh sách theo sort/danh mục */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {bestSellerCombos.map((combo) => (
+              {processedCombos.map((combo) => (
                 <div
                   key={combo.id}
                   className="group bg-white rounded-3xl p-3.5 border border-slate-200/80 shadow-xs hover:shadow-2xl hover:shadow-brand-500/12 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
                 >
                   <div>
-                    {/* Hero Photo - Tỉ lệ 4/3 cân đối, bo góc tròn 2xl mềm mại */}
+                    {/* Hero Photo - Tỉ lệ 4/3 cân đối */}
                     <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-100 mb-3">
                       <img
                         src={combo.image}
@@ -499,7 +632,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
                         }}
                       />
 
-                      {/* Gradient overlay nhẹ nhàng */}
+                      {/* Gradient overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
 
                       {/* Tag giảm giá */}
@@ -513,7 +646,7 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
                         {combo.rating}
                       </span>
 
-                      {/* Món ăn kèm - Badge bo tròn tinh tế góc dưới ảnh */}
+                      {/* Món ăn kèm */}
                       <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1.5 rounded-xl shadow-md border border-white/10 text-white">
                         <img
                           src={combo.sideImage}
@@ -615,15 +748,38 @@ export default function MenuPage({ categories, products, onSelectProduct, onAddT
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              {processedProducts.map((product) => (
-                <ProductCard
-                  key={product.MaSanPham}
-                  product={product}
-                  onSelect={onSelectProduct}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                {visibleProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.MaSanPham}
+                    product={product}
+                    onSelect={onSelectProduct}
+                    isPriority={idx < 4}
+                  />
+                ))}
+              </div>
+
+              {/* Tải thêm món mượt mà (Progressive Loading) */}
+              {visibleCount < processedProducts.length && (
+                <div className="pt-8 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button
+                    onClick={() => setVisibleCount((prev) => Math.min(prev + 24, processedProducts.length))}
+                    className="px-6 py-3 rounded-2xl bg-white border border-slate-200 hover:border-brand-500 text-slate-800 hover:text-brand-600 font-extrabold text-xs sm:text-sm shadow-xs hover:shadow-lg transition-all cursor-pointer flex items-center gap-2 group active:scale-95"
+                  >
+                    <span>Xem thêm 24 món ngon (Còn {processedProducts.length - visibleCount} món)</span>
+                    <ArrowDown className="w-4 h-4 text-brand-500 group-hover:translate-y-0.5 transition-transform" />
+                  </button>
+
+                  <button
+                    onClick={() => setVisibleCount(processedProducts.length)}
+                    className="px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-brand-600 hover:underline transition-colors cursor-pointer"
+                  >
+                    Hiển thị toàn bộ ({processedProducts.length} món)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 

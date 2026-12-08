@@ -7,6 +7,7 @@ const { validateBody } = require('../../middlewares/validate.middleware');
 router.use(authenticate);
 
 router.get('/', (req, res) => controller.LayChiTietGioHang(req, res));
+router.delete('/', (req, res) => controller.XoaSachGio(req, res));
 router.post('/items', validateBody(['MaSanPham']), (req, res) => controller.ThemVaoGioHang(req, res));
 router.patch('/items/:id', validateBody(['SoLuong']), (req, res) => controller.CapNhatSoLuong(req, res));
 router.delete('/items/:id', (req, res) => controller.XoaMonKhoiGio(req, res));
